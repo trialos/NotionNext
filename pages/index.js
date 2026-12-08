@@ -7,6 +7,7 @@ import {
   getPostBlocks
 } from '@/lib/db/SiteDataApi'
 import { loadPhotoImages, resolveHomeCoverImages } from '@/lib/db/notion/photoImages'
+import { albumHref } from '@/lib/album/paths'
 import { formatNotionBlock } from '@/lib/db/notion/getPostBlocks'
 import { buildImageSources, buildSizedSource } from '@/themes/circlelife/components/imageSrcset'
 import { isFeaturedAlbum, isFeaturedEntry } from '@/themes/circlelife/components/homeAlbumData'
@@ -217,7 +218,7 @@ export async function getStaticProps(req) {
         return {
           id: p.id,
           name: p.title,
-          href: `/album?deck=${p.id}`,
+          href: albumHref(p),
           date: p.publishDay || '',
           count: images.length,
           cover: { src: buildSizedSource(cover.url, 1024) }

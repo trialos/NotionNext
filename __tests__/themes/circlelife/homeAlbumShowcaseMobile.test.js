@@ -49,7 +49,7 @@ const albums = [
   {
     id: 'a',
     name: '崂山道士',
-    href: '/album?deck=a',
+    href: '/album/a',
     count: 11,
     date: '2026-3-31',
     cover: { src: '/a.jpg' }
@@ -57,7 +57,7 @@ const albums = [
   {
     id: 'b',
     name: '在思绪中漂泊',
-    href: '/album?deck=b',
+    href: '/album/b',
     count: 12,
     date: '2025-11-13',
     cover: { src: '/b.jpg' }
@@ -85,10 +85,10 @@ describe('circlelife 首页精选影集 · 手机端 C 方案（对开书页）'
       expect(html).toContain('cl-home-album-m-cover')
       expect(html).toContain('cl-home-album-m-card')
       expect(html).toContain('01 / 02')
-      expect(html).toContain('/album?deck=a')
+      expect(html).toContain('/album/a')
       // 每张卡就是一个 <a>，点标题/卡片任意处都能进影集
       expect(html).toContain(
-        'class="cl-home-album-m-card" href="/album?deck=a"'
+        'class="cl-home-album-m-card" href="/album/a"'
       )
     })
 
@@ -102,7 +102,7 @@ describe('circlelife 首页精选影集 · 手机端 C 方案（对开书页）'
       expect(mobileSource).not.toContain('albumMeta')
     })
 
-    test('回到章页的入口只带 deck，不带 view=gallery', () => {
+    test('入口是独立 slug 路径，不带 view=gallery', () => {
       const html = render(albums)
       expect(html).not.toContain('view=gallery')
     })

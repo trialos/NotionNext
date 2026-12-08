@@ -21,6 +21,13 @@ it('discovers locale-prefixed articles and old prerendered paths', async () => {
         status: 'Published',
         slug: 'article/new',
         tags: []
+      },
+      {
+        id: 'photo',
+        type: 'Photo',
+        status: 'Published',
+        slug: 'article/7f2edb5b',
+        title: '漫步金边'
       }
     ],
     NOTION_CONFIG: {}
@@ -37,9 +44,12 @@ it('discovers locale-prefixed articles and old prerendered paths', async () => {
       '/en',
       '/zh-CN/article/new',
       '/en/article/new',
-      '/zh-CN/article/removed'
+      '/zh-CN/article/removed',
+      '/zh-CN/album/7f2edb5b',
+      '/en/album/7f2edb5b'
     ])
   )
+  expect(paths).not.toContain('/zh-CN/article/7f2edb5b')
   expect(paths).not.toContain('/zh-CN/404')
 })
 it('uses the internal locale route for on-demand ISR', async () => {

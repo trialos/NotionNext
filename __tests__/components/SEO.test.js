@@ -111,6 +111,35 @@ describe('SEO structured data', () => {
     })
   })
 
+  it('uses current album meta for /album/[slug] even when router query lags', () => {
+    const { getSEOMeta } = require('@/components/SEO')
+    const meta = getSEOMeta(
+      {
+        siteInfo: {
+          title: 'Example Blog',
+          description: 'Photo collection',
+          pageCover: '/cover.jpg'
+        },
+        album: {
+          slug: 'current-album',
+          title: '漫步金边',
+          summary: '一段旅程',
+          image: '/album-cover.jpg'
+        }
+      },
+      {
+        route: '/album/[slug]',
+        asPath: '/album/old-album',
+        query: { slug: 'old-album' }
+      },
+      { NAV: { ALBUM: '影集' } }
+    )
+    expect(meta.title).toBe('漫步金边 | Example Blog')
+    expect(meta.description).toBe('一段旅程')
+    expect(meta.image).toBe('/album-cover.jpg')
+    expect(meta.slug).toBe('album/current-album')
+  })
+
   it('generates correct SEO title and meta for /album route', () => {
     const { getSEOMeta } = require('@/components/SEO')
     const meta = getSEOMeta(

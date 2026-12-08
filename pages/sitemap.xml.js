@@ -10,6 +10,7 @@ import {
 } from '@/lib/sitemap-utils'
 import { extractLangId, extractLangPrefix } from '@/lib/utils/pageId'
 import { isMusicType, sitePathOf } from '@/lib/music/paths'
+import { albumHref, isPhotoPage } from '@/lib/album/paths'
 import { getServerSideSitemap } from 'next-sitemap'
 
 export const getServerSideProps = async ctx => {
@@ -123,8 +124,12 @@ function generateLocalesSitemap(link, allPages, locale) {
         const loc = buildSitemapLoc({
           baseUrl: normalizedLink,
           locale: normalizedLocale,
-          // 音乐行进自己的 /music/* 路径，登记裸 slug 会指向一个不该存在的文章路由
-          slug: isMusicType(post.type) ? sitePathOf(post) : post?.slug
+          // 音乐与影集各走自己的路径；裸 slug 会错误登记成文章路由
+          slug: isMusicType(post.type)
+            ? sitePathOf(post)
+            : isPhotoPage(post)
+              ? albumHref(post)
+              : post?.slug
         })
         if (!loc) return null
 

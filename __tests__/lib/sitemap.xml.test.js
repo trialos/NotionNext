@@ -50,4 +50,11 @@ describe('generateSitemapXml', () => {
 
     writeSpy.mockRestore()
   })
+
+  it('registers Photo rows under /album/* instead of /article/*', () => {
+    const source = fs.readFileSync('pages/sitemap.xml.js', 'utf8')
+    expect(source).toContain('isPhotoPage(post)')
+    expect(source).toContain('albumHref(post)')
+    expect(source).not.toContain('slug: post?.slug')
+  })
 })

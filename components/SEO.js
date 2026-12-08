@@ -3,6 +3,7 @@ import { siteConfig } from '@/lib/config'
 import { useGlobal } from '@/lib/global'
 import { getPwaConfig } from '@/lib/pwa'
 import { createSiteUrl, normalizeSiteUrl } from '@/lib/sitemap-utils'
+import { useCurrentAlbum } from '@/lib/album/currentAlbum'
 import { isHttpLink, loadExternalResource } from '@/lib/utils'
 import Head from 'next/head'
 import { useRouter } from 'next/router'
@@ -33,7 +34,12 @@ const SEO = props => {
   let image
   const router = useRouter()
   const globalCtx = useGlobal()
-  const meta = getSEOMeta(props, router, globalCtx?.locale)
+  const liveAlbum = useCurrentAlbum()
+  const meta = getSEOMeta(
+    liveAlbum ? { ...props, album: liveAlbum } : props,
+    router,
+    globalCtx?.locale
+  )
   const isDarkMode = globalCtx?.isDarkMode
   const webFontUrl = siteConfig('FONT_URL')
   const hasWebFontUrl = Array.isArray(webFontUrl)
@@ -444,7 +450,7 @@ const getIsoTime = value => {
  * @param {*} router
  */
 export const getSEOMeta = (props, router, locale) => {
-  const { post, siteInfo, tag, page, NOTION_CONFIG } = props
+  const { post, album, siteInfo, tag, page, NOTION_CONFIG } = props
   const keyword = router?.query?.s
 
   const TITLE = siteConfig('TITLE')
@@ -547,6 +553,16 @@ export const getSEOMeta = (props, router, locale) => {
         slug: 'album',
         type: 'website'
       }
+    case '/album/[slug]': {
+      const slug = String(album?.slug || router?.query?.slug || '')
+      return {
+        title: `${album?.title || locale?.NAV?.ALBUM || '影集'} | ${siteInfo?.title}`,
+        description: album?.summary || album?.description || siteInfo?.description,
+        image: album?.image || siteInfo?.pageCover,
+        slug: `album/${slug}`,
+        type: 'website'
+      }
+    }
     case '/music':
       // 展架页签：MUSIC_TITLE 覆盖，未配置时给「我的音乐」（与刊头 h1 同源）
       return {

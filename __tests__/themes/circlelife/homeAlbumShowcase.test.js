@@ -6,7 +6,7 @@
  * 同款卡片（带边相纸 + 题签卡叠压），整卡可点；默认第 1 辑，移出段落复位。
  *
  * 这里守六类容易悄悄坏掉的东西：
- * 1. 数据链路：只显示 Notion「精选」勾选的影集，上限 4，不补齐；入口带 deck。
+ * 1. 数据链路：只显示 Notion「精选」勾选的影集，上限 4，不补齐；入口带 slug 路径。
  * 2. 悬停状态：useState 驱动、onMouseEnter/onFocus 切换、onMouseLeave 复位。
  * 3. 左侧 4 行纯文字：无缩略图，is-active 高亮，箭头 2px 是唯一 transform。
  * 4. 右侧卡片：C 方案叠压（页码签 + 细线 + 辑名），四张叠放交叉淡入。
@@ -79,10 +79,10 @@ const CONTAINING_BLOCK_RE =
   /(^|;)\s*(transform|filter|backdrop-filter|perspective|contain|will-change)\s*:/
 
 const albums = [
-  { id: 'a', name: '崂山道士', count: 11, date: '2026-3-31', href: '/album?deck=a', cover: { src: '/a.jpg' } },
-  { id: 'b', name: '在思绪中漂泊', count: 12, date: '2025-11-13', href: '/album?deck=b', cover: { src: '/b.jpg' } },
-  { id: 'c', name: '重逢吴哥窟', count: 9, date: '2025-9-29', href: '/album?deck=c', cover: { src: '/c.jpg' } },
-  { id: 'd', name: '巧合', count: 11, date: '2025-7-28', href: '/album?deck=d', cover: { src: '/d.jpg' } }
+  { id: 'a', name: '崂山道士', count: 11, date: '2026-3-31', href: '/album/a', cover: { src: '/a.jpg' } },
+  { id: 'b', name: '在思绪中漂泊', count: 12, date: '2025-11-13', href: '/album/b', cover: { src: '/b.jpg' } },
+  { id: 'c', name: '重逢吴哥窟', count: 9, date: '2025-9-29', href: '/album/c', cover: { src: '/c.jpg' } },
+  { id: 'd', name: '巧合', count: 11, date: '2025-7-28', href: '/album/d', cover: { src: '/d.jpg' } }
 ]
 
 const renderAlbums = list =>
@@ -143,10 +143,10 @@ describe('circlelife 首页精选影集段 · PC 悬停预览', () => {
       expect(html).not.toContain('11 张')
     })
 
-    test('每辑一个入口，落到章页 deck，不带 view=gallery', () => {
+    test('每辑一个独立路径入口，落到章页，不带 view=gallery', () => {
       const html = renderAlbums(albums)
-      expect(html).toContain('/album?deck=a')
-      expect(html).toContain('/album?deck=d')
+      expect(html).toContain('/album/a')
+      expect(html).toContain('/album/d')
       expect(html).not.toContain('view=gallery')
     })
 
@@ -342,8 +342,8 @@ describe('circlelife 首页精选影集段 · PC 悬停预览', () => {
       expect(siteDataSource).not.toContain('view=gallery')
     })
 
-    test('入口 URL 只带 deck；阅读器无 gallery 兼容', () => {
-      expect(pagesIndexSource).toContain('`/album?deck=${p.id}`')
+    test('入口 URL 使用独立 slug 路径；阅读器无 gallery 兼容', () => {
+      expect(pagesIndexSource).toContain('href: albumHref(p)')
       expect(albumReaderDataSource).not.toContain('gallery')
       expect(albumReaderSource).not.toContain('gallery')
     })

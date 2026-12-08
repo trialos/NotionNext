@@ -120,11 +120,9 @@ describe('isCurrentNavPath', () => {
     )
   })
 
-  test('影集带 deck 查询参数时仍高亮影集导航', () => {
-    expect(isCurrentNavPath('/album?deck=xxx', '/album')).toBe(true)
-    expect(isCurrentNavPath('/album?deck=xxx&chapter=true', '/album')).toBe(
-      true
-    )
+  test('影集独立路径仍高亮影集导航', () => {
+    expect(isCurrentNavPath('/album/7f2edb5b', '/album')).toBe(true)
+    expect(isCurrentNavPath('/zh-CN/album/7f2edb5b', '/album')).toBe(true)
     expect(isCurrentNavPath('/album', '/music')).toBe(false)
   })
 

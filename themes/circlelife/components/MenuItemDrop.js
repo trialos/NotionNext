@@ -23,7 +23,7 @@ export const MenuItemDrop = ({ link, onNavigate, index = 0 }) => {
   const handleAlbumNavClick = e => {
     if (!isAlbumPath(link?.href)) return false
     const path = (router?.asPath || '').split('?')[0].replace(/\/$/, '')
-    const onAlbum = path === '/album'
+    const onAlbum = isAlbumPath(path)
     if (onAlbum) {
       // 已在影集页：打开目录抽屉，不再重进路由
       const openAlbumIndex = albumUI?.openAlbumIndex

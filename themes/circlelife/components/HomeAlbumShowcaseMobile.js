@@ -18,7 +18,7 @@ import CanvasImage from './CanvasImage'
  * 3. 底部换成书页页码 tabs（01–04 等宽可点），而不是文章段的时间刻度尺。
  *
  * 数据：只显示 Notion「精选」勾选的影集，上限由数据层截断（默认 4），不补齐；
- * 0 辑不渲染。入口仍是 /album?deck=<id> → 章页序言。
+ * 0 辑不渲染。入口是 /album/<slug> → 章页序言。
  */
 
 const ALBUM_INDEX_KEY = 'cl-home-album-index-v1'

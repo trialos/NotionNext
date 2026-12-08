@@ -9,10 +9,11 @@ import {
   buildReaderAlbums,
   findReaderAlbumIndex,
   parseReaderQuery,
-  readerQuery,
-  resolveQueryDeckChange,
+  resolveReaderRouteChange,
   selectReaderPhotoSrc
 } from './albumReaderData'
+import { albumReaderPath } from './albumRoute'
+import { setCurrentAlbum } from '@/lib/album/currentAlbum'
 import { linkTitle } from './navConfig'
 
 const pad = n => String(n).padStart(2, '0')
@@ -74,9 +75,13 @@ function ChapterInner({ album, withEnter, onEnter }) {
 
 /**
  * 影集阅读器：章页 / 单张 / 目录抽屉 / 当前辑缩略 / 跨辑纸面裁切
- * 一页一辑；URL 只记 deck（任何入口都先落章页，再进入照片）。
+ * 一页一辑；URL 只记 /album/<slug>（任何入口都先落章页，再进入照片）。
  */
-export default function AlbumReader({ pages = [], navLinks = [] }) {
+export default function AlbumReader({
+  pages = [],
+  navLinks = [],
+  initialAlbumSlug = ''
+}) {
   const router = useRouter()
   const albumUI = useAlbumUI()
   const albums = useMemo(() => buildReaderAlbums(pages), [pages])
@@ -111,8 +116,8 @@ export default function AlbumReader({ pages = [], navLinks = [] }) {
   const thumbsOverlayRef = useRef(null)
   const mountedRef = useRef(true)
   const bootedRef = useRef(false)
-  const syncedDeckRef = useRef('')
-  const lastQueryDeckRef = useRef('')
+  const syncedSlugRef = useRef('')
+  const lastQuerySlugRef = useRef('')
   const slideIdRef = useRef(0)
   const chapterTimerRef = useRef(null)
   const indexTimerRef = useRef(null)
@@ -134,8 +139,20 @@ export default function AlbumReader({ pages = [], navLinks = [] }) {
     mountedRef.current = true
     return () => {
       mountedRef.current = false
+      setCurrentAlbum(null)
     }
   }, [])
+
+  // SEO 读当前辑，而不是 getStaticProps 里的初始辑
+  useEffect(() => {
+    if (!activeAlbum) return
+    setCurrentAlbum({
+      slug: activeAlbum.slug,
+      title: activeAlbum.title,
+      summary: activeAlbum.summary,
+      image: activeAlbum.image || ''
+    })
+  }, [activeAlbum])
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined
@@ -174,44 +191,59 @@ export default function AlbumReader({ pages = [], navLinks = [] }) {
   }, [])
 
   const syncUrl = useCallback(
-    deckId => {
-      syncedDeckRef.current = deckId || ''
-      if (!router?.replace) return
-      router
-        .replace({ query: readerQuery(deckId) }, undefined, {
+    slug => {
+      const value = slug || ''
+      syncedSlugRef.current = value
+
+      // 分享页仍是同一个动态路由：用 shallow replace 同步 query.slug，
+      // 让 SEO/统计读到当前辑；不会重跑 getStaticProps，也不会打断动画。
+      if (router.pathname === '/album/[slug]' && router.replace) {
+        const target = value
+          ? {
+              pathname: router.pathname,
+              query: { ...router.query, slug: value }
+            }
+          : '/album'
+        router.replace(target, undefined, {
           shallow: true,
           scroll: false
-        })
-        .catch(() => {})
+        }).catch(() => {})
+        return
+      }
+
+      // /album 主场保持纯净入口：只改地址栏，不触发 Next 换页。
+      // 切辑动画和照片索引都依赖当前组件实例保持挂载。
+      if (typeof window === 'undefined') return
+      window.history.replaceState(
+        window.history.state,
+        '',
+        albumReaderPath(value, router.locale, router.defaultLocale)
+      )
     },
     [router]
   )
 
-  // 首屏：先等 router ready，再按 deck 决定该辑章页，避免闪现错误的辑
+  // 首屏：先等 router ready，再按 slug（或主场传入的 initialAlbumSlug）定位
   useEffect(() => {
     if (!router.isReady || bootedRef.current) return
     bootedRef.current = true
-    const { deck } = parseReaderQuery(router.query)
-    syncedDeckRef.current = deck
-    const target = findReaderAlbumIndex(albums, deck)
-    if (target >= 0) {
-      setAlbumIndex(target)
-      setPhotoIndex(0)
-      setChapter(true)
-      setChapterCovering(false)
-      setFootDim(true)
-      // 旧链接可能还带 view 参数：首屏统一规范为只含 deck
-      if (router.query?.view) syncUrl(albums[target].id)
-    } else {
-      setAlbumIndex(0)
-      setPhotoIndex(0)
-      setChapter(true)
-      setChapterCovering(false)
-      setFootDim(true)
-      if (router.query?.view) syncUrl('')
+    const { slug, deck } = parseReaderQuery(router.query)
+    const requested = slug || initialAlbumSlug || deck
+    const target = findReaderAlbumIndex(albums, requested)
+    const resolved = target >= 0 ? target : 0
+    syncedSlugRef.current = albums[resolved]?.slug || ''
+    setAlbumIndex(resolved)
+    setPhotoIndex(0)
+    setChapter(true)
+    setChapterCovering(false)
+    setFootDim(true)
+    // /album 是总入口，不因为首屏落到最近一辑就改写 URL；
+    // 只有旧 view 参数需要规范化时才写一次。
+    if (router.query?.view) {
+      syncUrl(albums[resolved]?.slug || '')
     }
     setReady(true)
-  }, [router.isReady, router.query, albums, syncUrl])
+  }, [router.isReady, router.query, albums, initialAlbumSlug, syncUrl])
 
   // 章页在场时，从底部盖上（首屏或从阅读页回到章页）
   useEffect(() => {
@@ -381,7 +413,7 @@ export default function AlbumReader({ pages = [], navLinks = [] }) {
       setFootDim(true)
       setLoaded(false)
       setNaturalRatio(0)
-      if (writeUrl) syncUrl(target.id)
+      if (writeUrl) syncUrl(target.slug)
       if (wasChapter) {
         setChapterCovering(true)
       } else {
@@ -392,21 +424,21 @@ export default function AlbumReader({ pages = [], navLinks = [] }) {
     [albums, chapter, syncUrl]
   )
 
-  // 同路由换辑：搜索 / 浏览器前进后退会在 /album 内直接改 deck，
-  // 阅读器不会卸载，必须按新 deck 重新进入该辑章页。
+  // 外部导航换辑：搜索 / 站内链接进入另一个 /album/<slug> 时切辑；
+  // 阅读器自己用 replaceState 同步的地址栏不会触发这里。
   useEffect(() => {
     if (!bootedRef.current || !router.isReady) return
-    const { deck } = parseReaderQuery(router.query)
-    const nextDeck = resolveQueryDeckChange({
-      queryDeck: deck,
-      syncedDeck: syncedDeckRef.current,
-      currentDeck: albums[albumIndex]?.id || '',
-      lastQueryDeck: lastQueryDeckRef.current
+    const { slug } = parseReaderQuery(router.query)
+    const nextSlug = resolveReaderRouteChange({
+      querySlug: slug,
+      syncedSlug: syncedSlugRef.current,
+      currentSlug: albums[albumIndex]?.slug || '',
+      lastQuerySlug: lastQuerySlugRef.current
     })
-    lastQueryDeckRef.current = deck
-    if (!nextDeck) return
-    syncedDeckRef.current = nextDeck
-    const target = findReaderAlbumIndex(albums, nextDeck)
+    lastQuerySlugRef.current = slug
+    if (!nextSlug) return
+    syncedSlugRef.current = nextSlug
+    const target = findReaderAlbumIndex(albums, nextSlug)
     if (target < 0) return
     showChapter(target, { writeUrl: false })
   }, [router.isReady, router.query, albums, albumIndex, showChapter])
@@ -467,7 +499,7 @@ export default function AlbumReader({ pages = [], navLinks = [] }) {
         setPhotoIndex(incomingIndex)
         setLoaded(false)
         setNaturalRatio(0)
-        syncUrl(target.id)
+        syncUrl(target.slug)
         scheduleSlide(() => {
           if (id !== slideIdRef.current) return
           setTransition(t => (t ? { ...t, revealing: true } : t))

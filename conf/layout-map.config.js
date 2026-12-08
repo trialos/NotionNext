@@ -9,6 +9,7 @@ module.exports = {
     '/': 'LayoutIndex',
     '/about': 'LayoutAbout',
     '/album': 'LayoutAlbum',
+    '/album/[slug]': 'LayoutAlbum',
     '/archive': 'LayoutArchive',
     '/music': 'LayoutMusic',
     '/music/album/[album]': 'LayoutMusicAlbum',

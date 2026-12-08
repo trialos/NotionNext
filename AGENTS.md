@@ -67,9 +67,11 @@
    yarn lint
    yarn test
    ```
-4. **Notion 数据拉取（构建期）**：
-   - 本机访问 `app.notion.com/api/v3` 会被 Cloudflare 拦（403）→ 构建日志出现 `[API<<--异常]: FetchError 403 Forbidden` → 站点回退到「oops」占位页 → 报 `.prev` 序列化错误（退出码 1）。**绕过**：构建时加环境变量 `API_BASE_URL=https://www.notion.so/api/v3`（`blog.config.js` 读该变量；**不要**改仓库默认值，Vercel 侧不受影响）。
-   - 失败构建会把占位数据写进 `.next/cache/notion/data/`（`global_data_*` / `site_*` / `build_static_paths_all_pages_*` 四个小文件）→ 之后即使网络恢复也会持续命中坏缓存、构建永远失败 → 需先删掉这几个文件再重建。
+4. **Notion 数据拉取与构建（2026-12 修订）**：
+   - `.env.local` 保持 `ENABLE_CACHE=true`，**不要再设置 `API_BASE_URL`**；旧的 `API_BASE_URL=https://www.notion.so/api/v3` workaround 已退役。项目默认走 `https://app.notion.com/api/v3`，`lib/db/notion/getNotionAPI.js` 已带 `User-Agent`，2026-12-08 用默认配置完整构建成功（89 页）。
+   - 本机所有 dev/build/start 都要带 `CODEBUDDY_SAFE_DELETE_ENABLED=0`，否则 CodeBuddy safe-delete shim 会让 Next 清理 `.next` 报 EISDIR。
+   - 日常缓存构建：`CODEBUDDY_SAFE_DELETE_ENABLED=0 yarn --ignore-engines build`。只有用户明确要求「刷新 / 更新内容」时才实时拉取：`CODEBUDDY_SAFE_DELETE_ENABLED=0 ENABLE_CACHE=false yarn --ignore-engines build`。启动预览：`CODEBUDDY_SAFE_DELETE_ENABLED=0 yarn --ignore-engines start`。
+   - 失败构建会把占位数据写进 `.next/cache/notion/data/` 的 `global_data_*` / `site_*` / `build_static_paths_all_pages_*`；之后即使 API 恢复也会持续命中坏快照 → 只删这几类小文件再重建，**不要删整个 `.next`**（版本化 `page_block_*` 是复用资产）。
 5. **改「默认态」的验收纪律**：
    - 改动任何 UI 状态的**默认值**（展开/收起、视图模式、筛选器…）时，必须先 grep 该状态的**全部 setter 调用点**逐条判定「谁有权改它」—— 只改 `useState` 初值 / CSS 默认值，漏掉事件回调里的另一处写入，就会出现「首屏对、一操作就回弹」。
    - **可开合 / 可切换的 UI 状态只由用户的显式操作驱动**：切分类、选标签、清筛选等**不得**隐式重置用户刚做的选择。

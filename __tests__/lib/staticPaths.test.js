@@ -101,6 +101,13 @@ describe('staticPaths build helpers', () => {
     })
   })
 
+  it('excludes Photo rows from generic article slug paths', () => {
+    const fs = require('fs')
+    const source = fs.readFileSync('lib/utils/post.js', 'utf8')
+    expect(source).toContain('!isPhotoPage(row)')
+    expect(source).toContain("from '@/lib/album/paths'")
+  })
+
   it('uses priority pages in ISR mode', async () => {
     isExport.mockReturnValue(false)
     fetchGlobalAllData.mockResolvedValue({

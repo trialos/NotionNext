@@ -2,8 +2,7 @@ import {
   buildReaderAlbums,
   findReaderAlbumIndex,
   parseReaderQuery,
-  readerQuery,
-  resolveQueryDeckChange,
+  resolveReaderRouteChange,
   selectReaderPhotoSrc,
   splitIntroParagraphs
 } from '@/themes/circlelife/components/albumReaderData'
@@ -134,68 +133,68 @@ describe('albumReaderData', () => {
     expect(findReaderAlbumIndex(albums, 'missing')).toBe(-1)
   })
 
-  test('解析 deck，并生成只含专辑的 query；旧 view 参数被忽略', () => {
-    expect(parseReaderQuery({ deck: 'p1' })).toEqual({ deck: 'p1' })
-    expect(parseReaderQuery({ deck: ['p1'], view: 'gallery' })).toEqual({
-      deck: 'p1'
+  test('解析 slug；旧 deck 只兜底读取，view 参数被忽略', () => {
+    expect(parseReaderQuery({ slug: 'p1' })).toEqual({ slug: 'p1', deck: '' })
+    expect(parseReaderQuery({ slug: ['p1'], view: 'gallery' })).toEqual({
+      slug: 'p1',
+      deck: ''
     })
-    expect(readerQuery('p1')).toEqual({ deck: 'p1' })
-    expect(readerQuery('')).toEqual({})
+    expect(parseReaderQuery({ deck: 'p1' })).toEqual({ slug: '', deck: 'p1' })
   })
 
-  test('同路由换辑只处理外部导航', () => {
-    // 真正的对外导航：query 变了，且不是刚写回的 deck
+  test('外部导航换辑只处理外部导航', () => {
+    // 真正的对外导航：slug 变了，且不是刚同步的地址栏
     expect(
-      resolveQueryDeckChange({
-        queryDeck: 'b',
-        syncedDeck: 'a',
-        currentDeck: 'a',
-        lastQueryDeck: 'a'
+      resolveReaderRouteChange({
+        querySlug: 'b',
+        syncedSlug: 'a',
+        currentSlug: 'a',
+        lastQuerySlug: 'a'
       })
     ).toBe('b')
-    // query 没变化：不处理
+    // slug 没变化：不处理
     expect(
-      resolveQueryDeckChange({
-        queryDeck: 'a',
-        syncedDeck: 'a',
-        currentDeck: 'a',
-        lastQueryDeck: 'a'
+      resolveReaderRouteChange({
+        querySlug: 'a',
+        syncedSlug: 'a',
+        currentSlug: 'a',
+        lastQuerySlug: 'a'
       })
     ).toBe('')
-    // 跨辑过渡期 query 还停在旧值：不能误判成外部导航
+    // 过渡期 slug 还停在旧值：不能误判成外部导航
     expect(
-      resolveQueryDeckChange({
-        queryDeck: 'a',
-        syncedDeck: 'b',
-        currentDeck: 'b',
-        lastQueryDeck: 'a'
+      resolveReaderRouteChange({
+        querySlug: 'a',
+        syncedSlug: 'b',
+        currentSlug: 'b',
+        lastQuerySlug: 'a'
       })
     ).toBe('')
-    // query 先更新、状态后更新：刚写回的 deck 不处理
+    // slug 先更新、状态后更新：刚写回的 slug 不处理
     expect(
-      resolveQueryDeckChange({
-        queryDeck: 'b',
-        syncedDeck: 'b',
-        currentDeck: 'a',
-        lastQueryDeck: 'a'
+      resolveReaderRouteChange({
+        querySlug: 'b',
+        syncedSlug: 'b',
+        currentSlug: 'a',
+        lastQuerySlug: 'a'
       })
     ).toBe('')
     // 状态已在目标辑：不重复处理
     expect(
-      resolveQueryDeckChange({
-        queryDeck: 'a',
-        syncedDeck: 'b',
-        currentDeck: 'a',
-        lastQueryDeck: 'b'
+      resolveReaderRouteChange({
+        querySlug: 'a',
+        syncedSlug: 'b',
+        currentSlug: 'a',
+        lastQuerySlug: 'b'
       })
     ).toBe('')
-    // 空 query：不处理
+    // 空 slug：不处理
     expect(
-      resolveQueryDeckChange({
-        queryDeck: '',
-        syncedDeck: 'a',
-        currentDeck: 'a',
-        lastQueryDeck: 'a'
+      resolveReaderRouteChange({
+        querySlug: '',
+        syncedSlug: 'a',
+        currentSlug: 'a',
+        lastQuerySlug: 'a'
       })
     ).toBe('')
   })

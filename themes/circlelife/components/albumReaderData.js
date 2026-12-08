@@ -1,4 +1,5 @@
 import { buildSizedSource, computeTargetPixelWidth } from './imageSrcset'
+import { getAlbumSlug } from '@/lib/album/paths'
 
 /** 阅读器取图：正文/单张大图的兜底档 1024，缩略 512；S3/外链原样返回 */
 export const READER_IMAGE_WIDTH = 1024
@@ -131,8 +132,10 @@ export function buildReaderAlbums(pages = []) {
     const introParagraphs = splitIntroParagraphs(intro)
     albums.push({
       id: page.id,
+      slug: page.albumSlug || getAlbumSlug(page),
       title,
       summary,
+      image: photos[0]?.src || '',
       intro,
       introParagraphs,
       year,
@@ -144,52 +147,53 @@ export function buildReaderAlbums(pages = []) {
   return albums
 }
 
-export function findReaderAlbumIndex(albums, id) {
-  if (!id || !Array.isArray(albums)) return -1
-  return albums.findIndex(album => String(album?.id) === String(id))
+export function findReaderAlbumIndex(albums, slug) {
+  if (!slug || !Array.isArray(albums)) return -1
+  const value = String(slug).toLowerCase()
+  const bySlug = albums.findIndex(
+    album => String(album?.slug || '').toLowerCase() === value
+  )
+  if (bySlug >= 0) return bySlug
+  // 兼容历史 deck 值（UUID）：只作为兜底，不再生成这种链接
+  return albums.findIndex(album => String(album?.id || '').toLowerCase() === value)
 }
 
 /**
  * 阅读器 URL 约定：
- *   /album?deck=<id>                  → 该辑章页（首页 / 搜索进入，刷新回章页）
- *   /album                            → 最近一辑章页
- * 只在 URL 记 deck，不记单张照片；旧链接的 view 参数会被忽略。
+ *   /album/<slug>  → 该辑章页（首页 / 搜索 / 分享进入，刷新回章页）
+ *   /album         → 最近一辑章页
+ * 不记单张照片；旧 query 里的 deck 只作兜底读取。
  */
 export function parseReaderQuery(query = {}) {
-  const deckRaw = query?.deck
-  const deck =
-    typeof deckRaw === 'string'
-      ? deckRaw
-      : Array.isArray(deckRaw)
-        ? String(deckRaw[0] || '')
-        : ''
+  const read = key => {
+    const raw = query?.[key]
+    const value =
+      typeof raw === 'string'
+        ? raw
+        : Array.isArray(raw)
+          ? String(raw[0] || '')
+          : ''
+    return value.trim()
+  }
   return {
-    deck: deck.trim()
+    slug: read('slug'),
+    deck: read('deck')
   }
 }
 
-export function readerQuery(deckId) {
-  const q = {}
-  if (deckId) q.deck = String(deckId)
-  return q
-}
-
 /**
- * 同路由换辑判定：/album 内只有一个阅读器实例，外部导航改 deck 时
- * 需要主动切辑；阅读器自己 syncUrl 写回的 deck 不能重复触发。
- * `lastQueryDeck` 是上一次观察到的 query：跨辑过渡期间 router.query
- * 会短暂停留在旧值，必须用它与状态切换区分开。
- * 返回需要切换到的 deck；空字符串表示无需处理。
+ * 外部导航换 slug 时才切辑；阅读器自己同步地址栏不应重复触发。
+ * `lastQuerySlug` 记录上一次观察到的值，避免过渡期旧值反复切辑。
  */
-export function resolveQueryDeckChange({
-  queryDeck,
-  syncedDeck,
-  currentDeck,
-  lastQueryDeck
+export function resolveReaderRouteChange({
+  querySlug,
+  syncedSlug,
+  currentSlug,
+  lastQuerySlug
 }) {
-  if (!queryDeck) return ''
-  if (queryDeck === lastQueryDeck) return ''
-  if (queryDeck === syncedDeck) return ''
-  if (queryDeck === currentDeck) return ''
-  return queryDeck
+  if (!querySlug) return ''
+  if (querySlug === lastQuerySlug) return ''
+  if (querySlug === syncedSlug) return ''
+  if (querySlug === currentSlug) return ''
+  return querySlug
 }

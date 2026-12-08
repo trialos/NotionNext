@@ -93,9 +93,7 @@ const LayoutBase = props => {
   const themeRootRef = useRef(null)
   const footerRef = useRef(null)
   const isAlbumPage =
-    router?.pathname === '/album' ||
-    (typeof router?.asPath === 'string' &&
-      router.asPath.split('?')[0].replace(/\/$/, '') === '/album')
+    isAlbumPath(router?.pathname) || isAlbumPath(router?.asPath)
 
   const isAboutPage =
     router?.pathname === '/about' ||
@@ -617,7 +615,13 @@ const LayoutAlbum = props => {
       })
   }, [props.customNav, props.customMenu])
 
-  return <AlbumReader pages={props.photos || []} navLinks={navLinks} />
+  return (
+    <AlbumReader
+      pages={props.photos || []}
+      navLinks={navLinks}
+      initialAlbumSlug={props.initialAlbumSlug}
+    />
+  )
 }
 
 /**
