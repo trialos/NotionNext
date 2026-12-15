@@ -4,6 +4,7 @@ import { fetchGlobalAllData } from '@/lib/db/SiteDataApi'
 import { isBrowser } from '@/lib/utils'
 import { formatDateFmt } from '@/lib/utils/formatDate'
 import { DynamicLayout } from '@/themes/theme'
+import { buildCollections } from '@/themes/circlelife/components/collectionData'
 import { useEffect } from 'react'
 
 const CIRCLELIFE_ARCHIVE_POST_FIELDS = [
@@ -11,6 +12,7 @@ const CIRCLELIFE_ARCHIVE_POST_FIELDS = [
   'title',
   'href',
   'category',
+  'collection',
   'publishDate',
   'publishDay',
   'tagItems'
@@ -94,6 +96,12 @@ export async function getStaticProps({ locale }) {
   }
 
   props.archivePosts = archivePosts
+
+  // 归档「文章合集」：保留全量文章（首页只截取前 4 篇），序言来自 Collection 选项 description。
+  props.archiveCollections = buildCollections({
+    posts: Object.values(archivePosts).flat(),
+    collectionOptions: props.collectionOptions
+  })
 
   return {
     props,

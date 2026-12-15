@@ -48,6 +48,24 @@ describe('SmartLink 跨页 query 透传', () => {
     )
   })
 
+  test('首页/归档合集参数 collection 是页面私有状态，不跨页透传', () => {
+    setSearch('?collection=从记忆中洞察&theme=dark')
+    render(<SmartLink href='/'>首页</SmartLink>)
+    expect(screen.getByRole('link', { name: '首页' })).toHaveAttribute(
+      'href',
+      '/?theme=dark'
+    )
+  })
+
+  test('href 自带的 collection 保留，深链仍可直达', () => {
+    setSearch('?collection=old&theme=dark')
+    render(<SmartLink href='/archive?collection=new'>合集</SmartLink>)
+    expect(screen.getByRole('link', { name: '合集' })).toHaveAttribute(
+      'href',
+      '/archive?collection=new&theme=dark'
+    )
+  })
+
   test('href 自带的 category 不被覆盖，归档筛选链接仍可直达', () => {
     setSearch('?category=old&theme=dark')
     render(<SmartLink href='/archive?category=new'>分类</SmartLink>)

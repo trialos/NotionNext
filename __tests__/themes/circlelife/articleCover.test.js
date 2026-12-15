@@ -1,15 +1,12 @@
 /**
- * 文章封面取景契约（横幅焦点 + 首页单独封面）
+ * 文章封面取景契约（横幅焦点 + 首屏照片墙封面列）
  *
  * 背景（2026-10 实测）：
- *  · 同一张 Notion 封面要服务两处：文章页横幅是 3:1 长条（主用途）、
- *    首页精选图版是 3:4 竖框（次要）—— 一张图在两个宽高比里必然被裁成两种取景。
- *  · 站内裁切原本纯在 CSS 且焦点写死 center，Notion 自带的裁剪焦点被整个丢弃
- *    → 「在 Notion 里拖了头图却没反应」。
- *  · Notion 的裁剪焦点就在 v3 原始响应的 format.page_cover_position（0..1），
+ *  · 文章页横幅使用页面封面（3:1 长条）；站内裁切原本纯在 CSS 且焦点写死
+ *    center，Notion 自带的裁剪焦点被整个丢弃 → 「在 Notion 里拖了头图却没反应」。
+ *  · Notion 的裁剪焦点在 v3 原始响应的 format.page_cover_position（0..1），
  *    语义与 CSS object-position 的 y 分量一致。
- *  · 一个焦点服务不了两个宽高比 → 首页另设「首页封面」列（3:4 成品图），
- *    横幅继续用页面封面，两处彻底解耦。
+ *  · 首页首屏照片墙另有「首页封面」files 列，与横幅封面互不影响。
  */
 import fs from 'fs'
 import path from 'path'
@@ -47,16 +44,9 @@ const rootDir = path.resolve(process.cwd())
 const readFile = (...parts) =>
   fs.readFileSync(path.join(rootDir, ...parts), 'utf8')
 
-const pagesIndexSource = readFile('pages', 'index.js')
 const siteDataSource = readFile('lib', 'db', 'SiteDataApi.js')
 const notionConfigSource = readFile('conf', 'notion.config.js')
 const themeIndexSource = readFile('themes', 'circlelife', 'index.js')
-const stageSource = readFile(
-  'themes',
-  'circlelife',
-  'components',
-  'HomeArticleStage.js'
-)
 
 const { default: getPageProperties } = require('../../../lib/db/notion/getPageProperties')
 
@@ -70,7 +60,7 @@ const makeValue = (props = {}, format = {}) => ({
   content: []
 })
 
-describe('文章封面取景：Notion 裁剪焦点 + 首页单独封面', () => {
+describe('文章封面取景：Notion 裁剪焦点 + 首屏封面列', () => {
   describe('① Notion 自带的裁剪焦点（page_cover_position）', () => {
     test('从 value.format.page_cover_position 读出，缺省 0.5', async () => {
       const schema = {}
@@ -114,18 +104,13 @@ describe('文章封面取景：Notion 裁剪焦点 + 首页单独封面', () => 
       expect(low.pageCoverPosition).toBe(0)
     })
 
-    test('横幅与图版都按焦点定位（横幅用内联 objectPosition，图版用 canvas 的 position）', () => {
-      // 文章页横幅：仍是 <img>，内联 objectPosition 覆盖样式里的 center
+    test('文章页横幅按焦点定位（内联 objectPosition 覆盖样式 center）', () => {
       expect(themeIndexSource).toContain('post.pageCoverPosition ?? 0.5')
       expect(themeIndexSource).toContain('objectPosition')
-      // 首页图版：已改 canvas（不进 LCP 候选）→ 焦点改由 canvas 的 position 传入
-      expect(stageSource).toContain('article.cover.pos ?? 0.5')
-      expect(stageSource).toContain('position={`50% ${(article.cover.pos ?? 0.5) * 100}%`}')
-      expect(stageSource).not.toContain('objectPosition')
     })
   })
 
-  describe('② 首页单独封面（files 属性）', () => {
+  describe('② 首屏照片墙封面列（files 属性）', () => {
     // v3 的类型名是 'file'（官方 API 是 'files'）—— 实测：Notion DDL
     // ADD COLUMN "首页封面" FILES 建出来的列，其 schema type 是 "file"。
     const schema = { 'aBc~': { name: '首页封面', type: 'file' } }
@@ -201,27 +186,6 @@ describe('文章封面取景：Notion 裁剪焦点 + 首页单独封面', () => 
       expect(siteDataSource).toContain("'homeCover'")
       expect(siteDataSource).toContain("'首页封面'")
       expect(siteDataSource).toContain("'pageCoverPosition'")
-    })
-  })
-
-  describe('③ 首页图版的图源优先级与焦点归属', () => {
-    test('优先「首页封面」，否则回落页面封面', () => {
-      expect(pagesIndexSource).toContain('p.homeCover')
-      expect(pagesIndexSource).toContain('p.pageCover || p.pageCoverThumbnail')
-      // 有独立封面时焦点归零（3:4 成品图居中），没有时才用 Notion 焦点
-      expect(pagesIndexSource).toContain('fromHome ? 0.5 : (p.pageCoverPosition ?? 0.5)')
-    })
-
-    test('图版尺寸不变（3:4 盒 + 512/1024 两档）—— 首页流量不受影响', () => {
-      expect(pagesIndexSource).toContain('widths: [512, 1024]')
-      // 3:4 的比例声明在样式片段里（上传 1024×1365 成品图 → 盒内裁切无损）
-      const homeArticlesStyle = readFile(
-        'themes',
-        'circlelife',
-        'styles',
-        'homeArticles.js'
-      )
-      expect(homeArticlesStyle).toContain('aspect-ratio: 3 / 4')
     })
   })
 })

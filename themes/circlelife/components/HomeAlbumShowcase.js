@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import SmartLink from '@/components/SmartLink'
 import CanvasImage from './CanvasImage'
 
 /**
@@ -41,7 +42,9 @@ export default function HomeAlbumShowcase({ albums = [] }) {
       }}>
       <div className='cl-home-album-top'>
         <p className='cl-home-album-kicker'>精选影集</p>
-        <p className='cl-home-album-count'>{pad(count)} 辑</p>
+        <SmartLink href='/album' className='cl-home-album-count'>
+          进入影集 →
+        </SmartLink>
       </div>
 
       <div className='cl-home-album-body'>

@@ -11,7 +11,7 @@ describe('归档返回恢复页码（LayoutArchive 契约）', () => {
 
   test('首次解析用筛选签名比对记忆，命中才 setPage(记住的页)', () => {
     expect(source).toContain('pageFilterSigRef.current === null')
-    expect(source).toContain('const filterSig = `${categoryKey}|${tagKey}`')
+    expect(source).toContain('const filterSig = `${collectionName}|${categoryKey}|${tagKey}`')
     expect(source).toContain('readArchivePage(storage)')
     expect(source).toContain('if (signatureMatches) setPage(remembered.page)')
   })

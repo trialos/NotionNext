@@ -46,13 +46,13 @@ function renderIndex(activeCategoryNote) {
 }
 
 describe('归档分类注记（select 选项的 description）', () => {
-  test('渲染在分类轨道与归档主体之间', () => {
+  test('渲染在主栏文章列表上方', () => {
     const { container } = renderIndex(note)
     const el = container.querySelector('.cl-archive-note')
     expect(el).not.toBeNull()
     expect(el.textContent).toBe(note)
-    expect(el.previousElementSibling.className).toContain('cl-cat-track')
-    expect(el.nextElementSibling.className).toContain('cl-archive-body')
+    expect(el.parentElement.className).toContain('cl-archive-main')
+    expect(el.nextElementSibling.textContent).toContain('stage')
   })
 
   test('没有注释时不渲染任何占位', () => {
@@ -84,10 +84,16 @@ describe('归档分类注记（select 选项的 description）', () => {
       expect(pageSource).toContain('delete props.categoryOptions')
     })
 
-    test('样式：朱砂竖线、衬线 13px、换行平衡', () => {
+    test('样式：与筛选分类激活态同款的淡渐变和朱砂左线', () => {
       const flat = flatCss(archiveStyle)
       expect(flat).toContain('#theme-circlelife .cl-archive-note {')
+      expect(flat).toContain(
+        'background: linear-gradient(90deg, var(--cl-accent-soft), transparent 72%)'
+      )
       expect(flat).toContain('border-left: 2px solid var(--cl-accent)')
+      expect(flat).toContain('padding: 9px 10px')
+      expect(flat).not.toContain('.cl-archive-note::before')
+      expect(flat).not.toContain('分类序言')
       expect(flat).toContain('font-size: 13px')
       expect(flat).toContain('text-wrap: balance')
     })

@@ -1,9 +1,9 @@
 /**
  * Circle of Life — home
  *
- * 首页：倾斜照片墙（HomeTiltWall）+ 题字、精选影集（01 接触印相）；
- * 列表页仍在用的时间线 / 卡片形态。精选文章章在 styles/homeArticles.js
- * （一窗一屏 + 时间标尺）；抽牌（LatestCard）已随首页改版下线。
+ * 首页：倾斜照片墙（HomeTiltWall）+ 题字、精选影集（01 接触印相）
+ * 与文章合集书脊架；列表页仍在用的时间线 / 卡片形态也在此。
+ * 抽牌（LatestCard）与旧精选文章章已随首页改版下线。
  */
 export const homeStyle = `
       /* —— Timeline —— */
@@ -473,9 +473,9 @@ export const homeStyle = `
          四张叠放交叉淡入，整卡可点。手机端由 homeAlbumMobile.js 接管。 */
       #theme-circlelife .cl-home-album {
         --cl-home-album-hero-w: 480px;
-        --cl-home-album-index-w: var(--cl-home-article-measure);
+        --cl-home-album-index-w: var(--cl-home-album-measure);
         max-width: var(--cl-wide-max);
-        margin: var(--cl-home-section-pad) auto 0;
+        margin: clamp(2.5rem, 5vw, 4.5rem) auto 0;
         padding-inline: var(--cl-wide-pad);
       }
       #theme-circlelife .cl-home-album-top {
@@ -492,6 +492,7 @@ export const homeStyle = `
         align-items: center;
         gap: 0.6rem;
         font-size: 0.75rem;
+        font-weight: 500;
         letter-spacing: 0.16em;
         color: var(--cl-muted);
       }
@@ -506,11 +507,15 @@ export const homeStyle = `
       #theme-circlelife .cl-home-album-count {
         margin: 0;
         font-family: var(--cl-font-mono);
-        font-size: 0.6875rem;
+        font-size: 0.75rem;
         letter-spacing: 0.08em;
-        color: var(--cl-faint);
-        font-variant-numeric: tabular-nums;
+        color: var(--cl-muted);
+        text-decoration: none;
         white-space: nowrap;
+        transition: color var(--cl-dur) var(--cl-ease);
+      }
+      #theme-circlelife .cl-home-album-count:hover {
+        color: var(--cl-accent);
       }
       #theme-circlelife .cl-home-album-body {
         display: grid;
@@ -726,7 +731,7 @@ export const homeStyle = `
         align-content: start;
       }
 
-      /* 回顶按钮：首页三段（照片墙 / 精选文章 / 精选影集）内隐藏，离开后重新出现。
+      /* 回顶按钮：首页照片墙/影集段内隐藏，离开后重新出现。
          影集段是首页最后一段：用 :has(.cl-home-album) 标记「这是首页」，
          纯 CSS 压制回顶键（不再引入 JS 状态类/观察器）；其它页面没有影集段，
          回顶键照常工作。页脚进入视口时仍由 .cl-footer-inview 负责隐去。
@@ -737,8 +742,7 @@ export const homeStyle = `
          （visibility 0s linear 0.28s）→ 先淡出再隐藏，不突兀；
          visibility: hidden 同时保证不可 Tab 聚焦。 */
       html:has(.cl-home-album) #theme-circlelife .cl-backtop.is-visible,
-      html.cl-home-hero-active #theme-circlelife .cl-backtop.is-visible,
-      html.cl-home-article-active #theme-circlelife .cl-backtop.is-visible {
+      html.cl-home-hero-active #theme-circlelife .cl-backtop.is-visible {
         opacity: 0;
         visibility: hidden;
         pointer-events: none;

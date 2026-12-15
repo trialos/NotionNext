@@ -2,6 +2,7 @@ import SmartLink from '@/components/SmartLink'
 import { formatDateFmt } from '@/lib/utils/formatDate'
 import AuthorBadge from './AuthorBadge'
 import { resolveAuthor } from './authors'
+import { archiveCollectionHref, collectionNameOf } from './collectionData'
 
 /**
  * 作者（头像）· 日期 · 分类 chip
@@ -11,6 +12,7 @@ export const PostMeta = props => {
   if (!post || post.type === 'Page') return null
 
   const author = resolveAuthor(post)
+  const collection = collectionNameOf(post)
   const parts = []
 
   if (author?.name) {
@@ -65,6 +67,13 @@ export const PostMeta = props => {
           {node}
         </span>
       ))}
+      {collection ? (
+        <SmartLink
+          href={archiveCollectionHref(collection)}
+          className='cl-archive-collection-chip cl-article-collection'>
+          合集 {collection}
+        </SmartLink>
+      ) : null}
     </div>
   )
 }

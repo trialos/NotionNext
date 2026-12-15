@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import SmartLink from '@/components/SmartLink'
 import CanvasImage from './CanvasImage'
 
 /**
  * 首页精选影集段 · 手机端 C 方案（对开书页）
  *
- * 与 HomeArticleStage 共用同一副交互骨架：100svh 面板 + 原生横向滚动轨道，
- * 一屏一辑，scroll-snap-stop: always；键盘 ←/→/Home/End、sessionStorage
+ * 交互骨架：100svh 面板 + 原生横向滚动轨道，一屏一辑，
+ * scroll-snap-stop: always；键盘 ←/→/Home/End、sessionStorage
  * 记住当前辑、aria-live 播报。滚动路径只有浏览器原生滚动，活动辑由
  * IntersectionObserver 判定，JS 不监听 scroll/wheel/touchmove、不写 transform。
  *
- * 与文章段的有意差异（读起来是「书」不是「屏」）：
+ * 有意差异（读起来是「书」不是「屏」）：
  * 1. 主封面是一张带相纸边的 4:5 印相（收进 --cl-wide-pad、直角相纸），
  *    不做 100vw 满幅出血；PC 端是另一套悬停预览形态，见 HomeAlbumShowcase.js。
  * 2. 题签卡压在印相下缘：朱砂页码签 01/04 + 一道细线 + 辑名 h2
  *    （无 CTA / 张数 / 日期）。卡是普通文档流，用负 margin 轻微叠压，
  *    不碰 transform（首页题字的 fixed 祖先链禁用包含块属性）。
- * 3. 底部换成书页页码 tabs（01–04 等宽可点），而不是文章段的时间刻度尺。
+ * 3. 底部是书页页码 tabs（01–04 等宽可点），不做时间刻度尺。
  *
  * 数据：只显示 Notion「精选」勾选的影集，上限由数据层截断（默认 4），不补齐；
  * 0 辑不渲染。入口是 /album/<slug> → 章页序言。
@@ -212,7 +213,9 @@ export default function HomeAlbumShowcaseMobile({ albums = [] }) {
       aria-label='精选影集'>
       <div className='cl-home-album-m-top'>
         <p className='cl-home-album-m-kicker'>精选影集</p>
-        <p className='cl-home-album-m-count'>{pad(count)} 辑</p>
+        <SmartLink href='/album' className='cl-home-album-m-count'>
+          进入影集 →
+        </SmartLink>
       </div>
 
       <div className='cl-home-album-m-stage'>

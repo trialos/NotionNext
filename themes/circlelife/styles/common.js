@@ -145,13 +145,6 @@ export const commonStyle = `
         transform: translateY(0);
         transition-delay: 0s;
       }
-      /* 首页精选文章章钉住时，底部时间轴会与回顶键重叠 →
-         该段隐藏回顶键（与影集段同一处理；文章章只占 1.5 屏，藏掉不伤导航）。 */
-      html.cl-home-article-active #theme-circlelife .cl-backtop.is-visible {
-        opacity: 0;
-        visibility: hidden;
-        pointer-events: none;
-      }
       #theme-circlelife .cl-backtop:hover {
         color: var(--cl-accent);
         border-color: var(--cl-accent);

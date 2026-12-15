@@ -68,6 +68,7 @@ const SmartLink = ({ href, children, ...rest }) => {
       'slot',
       'category',
       'tag',
+      'collection',
       's',
       'target'
     ])

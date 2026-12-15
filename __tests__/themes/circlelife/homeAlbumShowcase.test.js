@@ -112,12 +112,13 @@ describe('circlelife 首页精选影集段 · PC 悬停预览', () => {
       expect(html).not.toContain('<h1')
     })
 
-    test('眉题只显示辑数，不显示总张数', () => {
+    test('眉题右侧是进入影集入口，不显示总张数', () => {
       const { container } = render(
         createElement(HomeAlbumShowcase, { albums })
       )
-      const count = container.querySelector('.cl-home-album-count')
-      expect(count.textContent.trim()).toBe('04 辑')
+      const entry = container.querySelector('.cl-home-album-count')
+      expect(entry.textContent.trim()).toBe('进入影集 →')
+      expect(entry.getAttribute('href')).toBe('/album')
     })
 
     test('左侧 4 行纯文字索引：编号 + 辑名 + 箭头，无缩略图', () => {
@@ -220,7 +221,7 @@ describe('circlelife 首页精选影集段 · PC 悬停预览', () => {
   describe('样式：两栏框架 + 悬停高亮 + 卡片交叉淡入', () => {
     test('保留 620 索引 / 480 主视觉两栏、贴左右缘、同一气隙', () => {
       expect(albumStyle).toContain('--cl-home-album-hero-w: 480px;')
-      expect(albumStyle).toContain('--cl-home-album-index-w: var(--cl-home-article-measure);')
+      expect(albumStyle).toContain('--cl-home-album-index-w: var(--cl-home-album-measure);')
       expect(albumStyle).toContain('minmax(0, var(--cl-home-album-index-w))')
       expect(albumStyle).toContain('minmax(0, var(--cl-home-album-hero-w))')
       expect(albumStyle).toMatch(/\.cl-home-album-body \{[^}]*justify-content: space-between;/)
@@ -321,8 +322,8 @@ describe('circlelife 首页精选影集段 · PC 悬停预览', () => {
     test('PC 与手机两个组件同挂，手机在文章段之后', () => {
       const albumAt = themeIndexSource.indexOf('<HomeAlbumShowcase albums=')
       const mobileAt = themeIndexSource.indexOf('<HomeAlbumShowcaseMobile')
-      const articleAt = themeIndexSource.indexOf('<HomeArticleStage')
-      expect(albumAt).toBeGreaterThan(articleAt)
+      const collectionAt = themeIndexSource.indexOf('<HomeCollections collections=')
+      expect(albumAt).toBeGreaterThan(collectionAt)
       expect(mobileAt).toBeGreaterThan(albumAt)
       expect(themeIndexSource).toContain("router.pathname === '/'")
       expect(themeIndexSource).toContain('CIRCLELIFE_HOME_ALBUM_SHOWCASE')
@@ -350,6 +351,7 @@ describe('circlelife 首页精选影集段 · PC 悬停预览', () => {
 
     test('精选判定兼容 Checkbox 与 Select 降级形态', () => {
       expect(isFeaturedAlbum({ featured: true })).toBe(true)
+      expect(isFeaturedAlbum({ 文章合集精选: true })).toBe(true)
       expect(isFeaturedAlbum({ 精选: ['精选'] })).toBe(true)
       expect(isFeaturedAlbum({})).toBe(false)
       expect(isFeaturedEntry).toBe(isFeaturedAlbum)
@@ -359,11 +361,11 @@ describe('circlelife 首页精选影集段 · PC 悬停预览', () => {
 
     test('属性名映射新增 featured → 精选，白名单保住字段', async () => {
       expect(notionConfigSource).toContain('featured')
-      expect(notionConfigSource).toContain("'精选'")
+      expect(notionConfigSource).toContain("'文章合集精选'")
       const { default: getPageProperties } = require('../../../lib/db/notion/getPageProperties')
       const value = { properties: { 'hOG~': [['Yes']] } }
       // 字段名由 conf/notion.config.js 的映射决定，这里只确认映射与白名单存在
-      expect(notionConfigSource).toMatch(/featured:\s*[^,\n]*\|\|\s*'精选'/)
+      expect(notionConfigSource).toMatch(/featured:\s*[^,\n]*\|\|\s*'文章合集精选'/)
       expect(typeof getPageProperties).toBe('function')
       expect(tokensSource).toBeDefined()
     })

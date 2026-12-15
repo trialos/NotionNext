@@ -21,11 +21,13 @@ import Head from 'next/head'
 import { useRouter } from 'next/router'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import ArchiveIndex from './components/ArchiveIndex'
+import ArchiveCollections from './components/ArchiveCollections'
 import BlogListArchive from './components/BlogListArchive'
 import {
   ARCHIVE_ALL,
   buildArchiveFacets,
-  filterArchivePosts
+  filterArchivePosts,
+  filterArchivePostsByCollection
 } from './components/archiveFilter'
 import {
   buildArchiveQuery,
@@ -55,8 +57,7 @@ import { resolveWechatOrigin } from './components/wechatOrigin'
 import HomeTiltWall from './components/HomeTiltWall'
 import HomeAlbumShowcase from './components/HomeAlbumShowcase'
 import HomeAlbumShowcaseMobile from './components/HomeAlbumShowcaseMobile'
-import HomeArticleStage from './components/HomeArticleStage'
-import HomeArticleStageMobile from './components/HomeArticleStageMobile'
+import HomeCollections from './components/HomeCollections'
 import ListScrollMemory from './components/ListScrollMemory'
 import MobileToc from './components/MobileToc'
 import { PostLock } from './components/PostLock'
@@ -312,7 +313,7 @@ const LayoutPostList = props => {
     !router?.query?.s &&
     (router.pathname === '/' || router.pathname === '/page/[page]')
 
-  // 首页与列表页分流：首页下半部已是全屏章节（精选文章一文一屏 + 近期单栏排版），
+  // 首页与列表页分流：首页下半部已换成文章合集与精选影集段，
   // 列表容器（窄栏时间线）只留给 /page/[page]、/tag/* 等列表页。
   const isHome = router.pathname === '/'
 
@@ -334,15 +335,13 @@ const LayoutPostList = props => {
         />
       )}
 
-      {/* 首页精选文章章：一窗一屏 + 底部时间标尺（顺序在影集段之前） */}
+      {/* 首页「文章合集」段：合集内任意文章勾选「文章合集精选」→ 整个合集上首页。
+          桌面悬停/点击书脊展开，手机竖向手风琴；仍排在精选影集段之前。 */}
       {isHome &&
-        siteConfig('CIRCLELIFE_HOME_ARTICLE_STAGE', true, CONFIG) &&
-        Array.isArray(props.homeArticles) &&
-        props.homeArticles.length > 0 && (
-          <>
-            <HomeArticleStage articles={props.homeArticles} />
-            <HomeArticleStageMobile articles={props.homeArticles} />
-          </>
+        siteConfig('CIRCLELIFE_HOME_COLLECTION_SHOWCASE', true, CONFIG) &&
+        Array.isArray(props.homeCollections) &&
+        props.homeCollections.length > 0 && (
+          <HomeCollections collections={props.homeCollections} />
         )}
 
       {/* 首页精选影集段：照片墙（Hero）与文章段之后。
@@ -866,14 +865,15 @@ const ARCHIVE_MONTHS_PER_PAGE = 4
  * @returns 按照日期将文章分组排序
  */
 const LayoutArchive = props => {
-  const { archivePosts, categoryNotes } = props
+  const { archivePosts, archiveCollections = [], categoryNotes } = props
   const router = useRouter()
   // 记忆只在裸 /archive 的首次挂载应用一次；同一页面实例内的后续导航不再套用
   const memoryAppliedRef = useRef(false)
   const [activeCategoryKey, setActiveCategoryKey] = useState(ARCHIVE_ALL)
   const [activeTagKey, setActiveTagKey] = useState(ARCHIVE_ALL)
-  // 展开态而非收缩态：手机端（<768px）默认由 CSS 呈「窄条」，
-  // 显式点「展开」才挂 .is-expanded 铺开面板；桌面不受影响。
+  const [activeCollectionName, setActiveCollectionName] = useState('')
+  // 手机端筛选入口默认收起：由 ArchiveIndex 的 aria-expanded / hidden 控制面板，
+  // 切分类/选标签不重置；桌面端左栏常显。
   const [tagIndexExpanded, setTagIndexExpanded] = useState(false)
   // 归档分页页码：首帧恒为 1（SSR/CSR 一致，无 hydration 不匹配），
   // 路由就绪后在 effect 里按签名恢复；翻页写 sessionStorage 供「返回归档」用。
@@ -883,8 +883,11 @@ const LayoutArchive = props => {
 
   const facets = useMemo(() => buildArchiveFacets(archivePosts), [archivePosts])
   const filteredArchivePosts = useMemo(
-    () => filterArchivePosts(archivePosts, activeCategoryKey, activeTagKey),
-    [archivePosts, activeCategoryKey, activeTagKey]
+    () =>
+      activeCollectionName
+        ? filterArchivePostsByCollection(archivePosts, activeCollectionName)
+        : filterArchivePosts(archivePosts, activeCategoryKey, activeTagKey),
+    [archivePosts, activeCategoryKey, activeTagKey, activeCollectionName]
   )
   const keys = useMemo(
     () =>
@@ -915,39 +918,34 @@ const LayoutArchive = props => {
       ),
     [filteredArchivePosts]
   )
-  const archiveMonths = useMemo(
-    () => Object.keys(archivePosts || {}).sort(),
-    [archivePosts]
-  )
-  const archiveRange =
-    archiveMonths.length > 1
-      ? `${archiveMonths[0]} — ${archiveMonths[archiveMonths.length - 1]}`
-      : archiveMonths[0] || ''
-
-  // 深链入口：/archive?category=<名字>&tag=<名字>。
-  // 筛选事实仍由本地 state 承担（静态页首帧渲染全量，路由就绪后再切到筛选）。
-  // URL 的写入只有两处：用户显式点轨道/标签（push 进历史），
-  // 以及无法识别的参数被静默清理（replace，不产生历史）。
-  const { categoryName: queryCategory, tagName: queryTag } = readArchiveQuery(
-    router.query
-  )
+  // 深链入口：/archive?category=<名字>&tag=<名字> 或 /archive?collection=<合集名>。
+  // URL 优先；collection 有效时进入合集视图，分类/标签让位。
+  const {
+    categoryName: queryCategory,
+    tagName: queryTag,
+    collectionName: queryCollection = ''
+  } = readArchiveQuery(router.query)
 
   useEffect(() => {
     if (!router.isReady) return
     const storage = isBrowser ? window.sessionStorage : null
-    const hasUrlFilter = queryCategory !== '' || queryTag !== ''
+    const hasUrlFilter =
+      queryCategory !== '' || queryTag !== '' || queryCollection !== ''
 
-    // URL 优先。记忆只在本次挂载「裸着进来」时应用一次；
-    // 深链挂载或同一实例内的后续导航都不会被记忆拉走。
     if (!memoryAppliedRef.current) {
       memoryAppliedRef.current = true
       if (!hasUrlFilter) {
         const remembered = readArchiveMemory(storage)
         if (remembered) {
-          const selection = resolveArchiveSelection(facets, remembered)
+          const selection = resolveArchiveSelection(
+            facets,
+            remembered,
+            archiveCollections
+          )
           const isEmpty =
             selection.categoryKey === ARCHIVE_ALL &&
-            selection.tagKey === ARCHIVE_ALL
+            selection.tagKey === ARCHIVE_ALL &&
+            !selection.collectionName
           if (isEmpty) {
             writeArchiveMemory(storage, null)
           } else {
@@ -962,44 +960,65 @@ const LayoutArchive = props => {
       }
     }
 
-    const { categoryKey, tagKey, cleaned, needsCleanup } =
-      resolveArchiveSelection(facets, {
-        category: queryCategory,
-        tag: queryTag
-      })
+    const selection = resolveArchiveSelection(
+      facets,
+      { category: queryCategory, tag: queryTag, collection: queryCollection },
+      archiveCollections
+    )
+    const {
+      categoryKey,
+      tagKey,
+      collectionName = '',
+      cleaned,
+      needsCleanup
+    } = selection
     setActiveCategoryKey(prev => (prev === categoryKey ? prev : categoryKey))
     setActiveTagKey(prev => (prev === tagKey ? prev : tagKey))
+    setActiveCollectionName(prev => (prev === collectionName ? prev : collectionName))
 
-    // 页码决策：categoryKey/tagKey 此刻已稳定。
-    //  - 首次解析：与记忆签名比对，命中就回到离开时那页（文章返回场景）；
-    //  - 后续筛选真的变了（显式切换 / 前进后退）：回第 1 页，避免停在不存在的页。
-    // 用签名而非 effect 重跑次数判断，router 对象变化不会误重置页码。
-    const filterSig = `${categoryKey}|${tagKey}`
+    const filterSig = `${collectionName}|${categoryKey}|${tagKey}`
     if (pageFilterSigRef.current === null) {
       pageFilterSigRef.current = filterSig
       const remembered = readArchivePage(storage)
       const rememberedQuery = remembered
-        ? { category: remembered.category, tag: remembered.tag }
+        ? {
+            category: remembered.category,
+            tag: remembered.tag,
+            collection: remembered.collection || ''
+          }
         : null
-      const expectedQuery = buildArchiveQuery(facets, categoryKey, tagKey)
+      const expectedQuery = buildArchiveQuery(
+        facets,
+        categoryKey,
+        tagKey,
+        collectionName
+      )
       const signatureMatches =
         rememberedQuery &&
         (rememberedQuery.category || '') === (expectedQuery.category || '') &&
-        (rememberedQuery.tag || '') === (expectedQuery.tag || '')
+        (rememberedQuery.tag || '') === (expectedQuery.tag || '') &&
+        (rememberedQuery.collection || '') === (expectedQuery.collection || '')
       if (signatureMatches) setPage(remembered.page)
     } else if (pageFilterSigRef.current !== filterSig) {
       pageFilterSigRef.current = filterSig
       setPage(1)
     }
 
-    // 旧分类名/失效标签：把 URL 清成实际生效的筛选，保持地址与状态条一致
     if (needsCleanup) {
       router.replace({ pathname: router.pathname, query: cleaned }, undefined, {
         shallow: true,
         scroll: false
       })
     }
-  }, [router.isReady, queryCategory, queryTag, facets, router])
+  }, [
+    router.isReady,
+    queryCategory,
+    queryTag,
+    queryCollection,
+    facets,
+    archiveCollections,
+    router
+  ])
 
   const syncArchiveQuery = (categoryKey, tagKey) => {
     const query = buildArchiveQuery(facets, categoryKey, tagKey)
@@ -1008,12 +1027,29 @@ const LayoutArchive = props => {
     const current = readArchiveQuery(router.query)
     const unchanged =
       (query.category || '') === current.categoryName &&
-      (query.tag || '') === current.tagName
+      (query.tag || '') === current.tagName &&
+      (query.collection || '') === (current.collectionName || '')
     if (unchanged) return
     // 筛选真的变了才清页码记忆：重复点当前分类不应抹掉有效页码
     writeArchivePage(isBrowser ? window.sessionStorage : null, 0, null)
     // push：筛选切换进入历史，返回/前进可回到上一个筛选
     router.push({ pathname: router.pathname, query }, undefined, {
+      shallow: true,
+      scroll: false
+    })
+  }
+
+  // 合集视图：URL 只保留 collection；replace 用于翻架时同步当前预览，不入历史。
+  const syncCollectionQuery = (name, options = {}) => {
+    const normalized = String(name || '').trim()
+    const storage = isBrowser ? window.sessionStorage : null
+    writeArchiveMemory(storage, normalized ? { collection: normalized } : {})
+    const current = readArchiveQuery(router.query)
+    if ((current.collectionName || '') === normalized) return
+    writeArchivePage(storage, 0, null)
+    const query = normalized ? { collection: normalized } : {}
+    const method = options.replace ? 'replace' : 'push'
+    router[method]({ pathname: router.pathname, query }, undefined, {
       shallow: true,
       scroll: false
     })
@@ -1055,6 +1091,25 @@ const LayoutArchive = props => {
     syncArchiveQuery(activeCategoryKey, key)
   }
 
+  // 「全部文章 / 文章合集」由点击确认；hover 不写 URL。
+  const handleModeToggle = () => {
+    if (activeCollectionName) {
+      setActiveCollectionName('')
+      setActiveCategoryKey(ARCHIVE_ALL)
+      setActiveTagKey(ARCHIVE_ALL)
+      setPage(1)
+      syncArchiveQuery(ARCHIVE_ALL, ARCHIVE_ALL)
+      return
+    }
+    const first = archiveCollections[0]?.name
+    if (!first) return
+    setActiveCollectionName(first)
+    setActiveCategoryKey(ARCHIVE_ALL)
+    setActiveTagKey(ARCHIVE_ALL)
+    setPage(1)
+    syncCollectionQuery(first)
+  }
+
   // 翻页后把列表阶段区滚回视口顶部并接管焦点，
   // 避免用户（尤其键盘/读屏）停在已滚出视口的翻页按钮上。
   const stageRef = useRef(null)
@@ -1066,7 +1121,8 @@ const LayoutArchive = props => {
     const currentQuery = buildArchiveQuery(
       facets,
       activeCategoryKey,
-      activeTagKey
+      activeTagKey,
+      activeCollectionName
     )
     writeArchivePage(
       isBrowser ? window.sessionStorage : null,
@@ -1156,7 +1212,29 @@ const LayoutArchive = props => {
         description='文字于我是心的位置'
         className='cl-page-mast--section cl-page-mast--archive'
       />
-      {hasPosts ? (
+      <div className='cl-archive-mode-row'>
+        <button
+          type='button'
+          className='cl-archive-mode-switch'
+          aria-pressed={Boolean(activeCollectionName)}
+          onClick={handleModeToggle}>
+          <span
+            className={`cl-archive-mode-opt${activeCollectionName ? '' : ' is-active'}`}>
+            全部文章
+          </span>
+          <span
+            className={`cl-archive-mode-opt${activeCollectionName ? ' is-active' : ''}`}>
+            文章合集
+          </span>
+        </button>
+      </div>
+      {activeCollectionName ? (
+        <ArchiveCollections
+          collections={archiveCollections}
+          activeName={activeCollectionName}
+          onSelect={syncCollectionQuery}
+        />
+      ) : hasPosts ? (
         <ArchiveIndex
           facets={facets}
           activeCategoryKey={activeCategoryKey}
@@ -1164,7 +1242,6 @@ const LayoutArchive = props => {
           activeCategoryName={activeCategoryName}
           activeCategoryNote={activeCategoryNote}
           activeTagName={activeTagName}
-          archiveRange={archiveRange}
           expanded={tagIndexExpanded}
           onCategoryChange={handleCategoryChange}
           onTagChange={handleTagChange}

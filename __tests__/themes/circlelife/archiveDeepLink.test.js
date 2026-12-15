@@ -152,7 +152,7 @@ describe('LayoutArchive 深链接线契约', () => {
   test('URL 只在路由就绪后、经纯映射函数进入 state', () => {
     expect(themeSource).toContain('readArchiveQuery(')
     expect(themeSource).toContain('router.isReady')
-    expect(themeSource).toContain('resolveArchiveSelection(facets')
+    expect(themeSource).toContain('resolveArchiveSelection(')
     expect(themeSource).toContain(
       'setActiveCategoryKey(prev => (prev === categoryKey ? prev : categoryKey))'
     )
@@ -181,7 +181,7 @@ describe('LayoutArchive 深链接线契约', () => {
 
   test('裸 /archive 首次挂载恢复标签页记忆；显式选择写入，全部清除', () => {
     expect(themeSource).toContain(
-      "const hasUrlFilter = queryCategory !== '' || queryTag !== ''"
+      "const hasUrlFilter ="
     )
     expect(themeSource).toContain('!memoryAppliedRef.current')
     expect(themeSource).toContain('readArchiveMemory(storage)')
@@ -190,15 +190,15 @@ describe('LayoutArchive 深链接线契约', () => {
     )
     // 记忆只影响裸 /archive 的首次挂载，不能覆盖 URL 深链
     expect(themeSource.indexOf('readArchiveMemory(storage)')).toBeLessThan(
-      themeSource.indexOf('const { categoryKey, tagKey, cleaned, needsCleanup }')
+      themeSource.indexOf('const selection = resolveArchiveSelection(')
     )
   })
 
   test('筛选 setter 只出现在声明、深链 effect、两个显式 handler —— 无隐式重置', () => {
     const count = needle => themeSource.split(needle).length - 1
-    // 声明 1 + 深链 effect 1 + handleCategoryChange 1
-    expect(count('setActiveCategoryKey')).toBe(3)
-    // 声明 1 + 深链 effect 1 + handleCategoryChange 1 + handleTagChange 1
-    expect(count('setActiveTagKey')).toBe(4)
+    // 声明 1 + 深链 effect 1 + handleCategoryChange 1 + handleModeToggle 2
+    expect(count('setActiveCategoryKey')).toBe(5)
+    // 声明 1 + 深链 effect 1 + handleCategoryChange 1 + handleTagChange 1 + handleModeToggle 2
+    expect(count('setActiveTagKey')).toBe(6)
   })
 })

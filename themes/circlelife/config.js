@@ -28,14 +28,9 @@ const CONFIG = {
   CIRCLELIFE_HOME_ALBUM_COUNT: 4,
   /** 首页精选影集段总开关 */
   CIRCLELIFE_HOME_ALBUM_SHOWCASE: true,
-  /**
-   * 首页「精选文章」章：一文一屏
-   * 排序规则 = Notion「精选」勾选的（**只显示勾选的，不做最新补齐**）
-   * 底部题名轴按 4 栏设计，硬上限 4 篇；配置只能往下收。
-   */
-  CIRCLELIFE_HOME_ARTICLE_COUNT: 4,
-  /** 首页精选文章章总开关 */
-  CIRCLELIFE_HOME_ARTICLE_STAGE: true,
+  /** 首页「文章合集」段总开关：合集内任意文章勾选「文章合集精选」即可上首页 */
+  CIRCLELIFE_HOME_COLLECTION_SHOWCASE: true,
+  /** 首页「近期文章」数量 */
   CIRCLELIFE_HOME_RECENT_COUNT: 5,
   CIRCLELIFE_ARTICLE_COVER: true,
 

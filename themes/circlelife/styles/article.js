@@ -311,6 +311,19 @@ export const articleStyle = `
         letter-spacing: 0.02em;
         text-transform: none;
       }
+      /* 合集 chip 沿用归档目录视觉；桌面贴元信息行右端，手机整行落到第二行 */
+      #theme-circlelife .cl-article-meta .cl-article-collection {
+        margin-left: auto;
+        padding-left: 0.55rem;
+        font-size: var(--cl-article-micro);
+      }
+      @media (max-width: 767px) {
+        #theme-circlelife .cl-article-meta .cl-article-collection {
+          order: 0;
+          flex: 0 0 100%;
+          margin-left: 0;
+        }
+      }
       #theme-circlelife .cl-article-meta .cl-dot {
         color: var(--cl-faint);
         margin: 0 0.15rem;

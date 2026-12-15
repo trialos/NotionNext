@@ -224,7 +224,7 @@ describe('circlelife 首页精选影集 · 手机端 C 方案（对开书页）'
 
     test('相纸收进 gutter、圆角走 token；不做 100vw 满幅出血', () => {
       expect(homeAlbumMobileStyle).toContain(
-        'padding: var(--cl-home-section-pad) var(--cl-wide-pad)'
+        'padding: clamp(2.5rem, 6vw, 4rem) var(--cl-wide-pad)'
       )
       expect(homeAlbumMobileStyle).toContain('var(--cl-paper)')
       expect(homeAlbumMobileStyle).toContain('4 / 5')
@@ -259,14 +259,14 @@ describe('circlelife 首页精选影集 · 手机端 C 方案（对开书页）'
   })
 
   describe('接入与样式注入', () => {
-    test('两个形态同挂、kind 由 CSS 决定；样式在文章段之后注入', () => {
+    test('两个形态同挂、kind 由 CSS 决定；样式在基础 home 之后注入', () => {
       expect(themeIndexSource).toContain('<HomeAlbumShowcaseMobile')
       expect(themeIndexSource).toContain('<HomeAlbumShowcase albums=')
       expect(themeIndexSource.indexOf('<HomeAlbumShowcase albums=')).toBeLessThan(
         themeIndexSource.indexOf('<HomeAlbumShowcaseMobile')
       )
       expect(styleIndexSource).toContain('homeAlbumMobileStyle')
-      expect(styleIndexSource.indexOf('homeArticlesStyle')).toBeLessThan(
+      expect(styleIndexSource.indexOf('homeStyle')).toBeLessThan(
         styleIndexSource.indexOf('homeAlbumMobileStyle')
       )
     })

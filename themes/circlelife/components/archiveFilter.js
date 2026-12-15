@@ -1,3 +1,5 @@
+import { collectionNameOf } from './collectionData'
+
 export const ARCHIVE_ALL = '__all__'
 export const ARCHIVE_UNCATEGORIZED = '__uncategorized__'
 
@@ -147,5 +149,24 @@ export function filterArchivePosts(
     }
   })
 
+  return filtered
+}
+
+/**
+ * 合集模式：只按 Collection 名过滤，不再叠加分类 / 标签。
+ * 输入仍是归档的「月份 → 文章」结构，不拆月。
+ */
+export function filterArchivePostsByCollection(archivePosts, collectionName) {
+  const target = collectionNameOf({ collection: collectionName })
+  const filtered = {}
+  if (!archivePosts || typeof archivePosts !== 'object') return filtered
+  if (!target) return archivePosts
+  Object.entries(archivePosts).forEach(([archiveTitle, posts]) => {
+    if (!Array.isArray(posts)) return
+    const matched = posts.filter(
+      post => post && collectionNameOf(post) === target
+    )
+    if (matched.length > 0) filtered[archiveTitle] = matched
+  })
   return filtered
 }

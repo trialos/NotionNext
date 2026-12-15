@@ -9,8 +9,14 @@ import {
 import { loadPhotoImages, resolveHomeCoverImages } from '@/lib/db/notion/photoImages'
 import { albumHref } from '@/lib/album/paths'
 import { formatNotionBlock } from '@/lib/db/notion/getPostBlocks'
-import { buildImageSources, buildSizedSource } from '@/themes/circlelife/components/imageSrcset'
-import { isFeaturedAlbum, isFeaturedEntry } from '@/themes/circlelife/components/homeAlbumData'
+import { buildSizedSource } from '@/themes/circlelife/components/imageSrcset'
+import { isFeaturedAlbum } from '@/themes/circlelife/components/homeAlbumData'
+import {
+  HOME_COLLECTION_LIMIT,
+  buildCollections,
+  limitCollectionArticles,
+  selectFeaturedCollections
+} from '@/themes/circlelife/components/collectionData'
 import { generateRobotsTxt } from '@/lib/utils/robots.txt'
 import { generateRss, shouldGenerateRssForLocale } from '@/lib/utils/rss'
 import { generateSitemapXml } from '@/lib/utils/sitemap.xml'
@@ -23,9 +29,6 @@ import { adapterNotionBlockMap } from '@/lib/utils/notion.util'
 
 /** 首页影集段的设计上限：1–4 辑；配置只能往下收，避免 5+ 辑进入未设计的版面 */
 const HOME_ALBUM_LIMIT = 4
-
-/** 首页精选文章段的设计上限：1–4 篇；题名轴按 4 栏等分设计，配置只能往下收 */
-const HOME_ARTICLE_LIMIT = 4
 
 /**
  * 首页布局
@@ -229,69 +232,26 @@ export async function getStaticProps(req) {
   }
   props.homeAlbums = homeAlbums
 
-  // —— 首页下半部：精选文章章 + 收尾「近期」段 ——
-  // 与影集段同源的规则：Notion「精选」勾选优先。但文章侧**只显示勾选的**，
-  // 不用最新文章补齐 —— 精选是博主的手动策展，补齐会稀释这个信号。
-  // 题名轴按 4 栏设计：配置只能往下收，硬上限 4（1–4 篇的版面已设计），
-  // 超过 4 篇勾选也不会进入未设计的 5+ 栏。
-  const homeArticleCount = Math.min(
-    HOME_ARTICLE_LIMIT,
-    Math.max(
-      1,
-      Number(
-        siteConfig(
-          'CIRCLELIFE_HOME_ARTICLE_COUNT',
-          HOME_ARTICLE_LIMIT,
-          props?.NOTION_CONFIG
-        ) || HOME_ARTICLE_LIMIT
-      )
-    )
-  )
+  // —— 首页下半部：文章合集（按 Notion「文章合集精选」策展）——
   const allPostPages = cleanPostSummaries(
     (props.allPages || []).filter(
       p => p && p.type === 'Post' && p.status === 'Published'
     )
   )
-  const featuredPosts = allPostPages
-    .filter(isFeaturedEntry)
-    .sort(byDateDesc)
-    .slice(0, homeArticleCount)
-  props.homeArticles = featuredPosts.map(p => {
-    // 首页图版的图源：优先「首页封面」（3:4 成品图，构图完全可控、与文章页横幅彻底解耦），
-    // 没有则回落页面封面（并按 Notion 自带的裁剪焦点定位）。
-    const fromHome = Boolean(p.homeCover)
-    const coverSrc = fromHome
-      ? p.homeCover
-      : p.pageCover || p.pageCoverThumbnail || ''
-    // 图版只有 420px 宽 → 1024 档足够；不要 2048 档（651KB，纯浪费）
-    // ⚠️ sizes 的移动端档必须是**实际渲染宽度**：图版已改成满屏出血（100vw，
-    // 不是内容列宽）。写旧的 242px 会让浏览器按 242×DPR 选档 —— DPR2 的
-    // iPhone 只拿到 512 档，却被拉伸到 880 物理像素 → 图版发虚（真踩过）。
-    const sources = buildImageSources(coverSrc, {
-      sizes: '(max-width: 1023px) 100vw, 420px',
-      widths: [512, 1024]
-    })
-    return {
-      id: p.id,
-      href: p.href,
-      title: p.title,
-      summary: p.summary || '',
-      category: p.category || '',
-      publishDay: p.publishDay || '',
-      publishDate: p.publishDate || 0,
-      // undefined 不能被 JSON 序列化（会直接让 build 挂在 prerender 阶段）
-      readTime: p.readTime || 0,
-      cover: {
-        src: sources.src,
-        srcSet: sources.srcSet,
-        sizes: sources.sizes,
-        // Notion 自带的封面裁剪焦点（0=顶 0.5=中 1=底）。
-        // 用了独立的「首页封面」时不适用 —— 那是 3:4 成品图，居中即可。
-        pos: fromHome ? 0.5 : (p.pageCoverPosition ?? 0.5),
-        fromHome
-      }
-    }
-  })
+
+  // 合集内任意已发布 Post 勾选「文章合集精选」→ 整个合集上首页；
+  // 只展示勾选的，最多 4 个、不补齐；顺序按 Notion Collection 选项顺序。
+  const homeCollections = limitCollectionArticles(
+    selectFeaturedCollections(
+      buildCollections({
+        posts: allPostPages,
+        collectionOptions: props.collectionOptions
+      }),
+      HOME_COLLECTION_LIMIT
+    ),
+    HOME_COLLECTION_LIMIT
+  )
+  props.homeCollections = homeCollections
 
   // 首页首屏照片墙图源：按 homecover 语义解析，私有页面 ID 只从服务端环境变量注入
   props.homeCoverImages = await resolveHomeCoverImages(props.allPages || [], {

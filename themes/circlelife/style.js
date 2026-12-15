@@ -5,21 +5,20 @@ import { themeConsoleStyle } from '@/lib/themeConsoleStyle'
 import { aboutStyle } from './styles/about'
 import { albumReaderStyle } from './styles/albumReader'
 import { archiveStyle } from './styles/archive'
+import { archiveCollectionsStyle } from './styles/archiveCollections'
 import { articleStyle } from './styles/article'
 import { commonStyle } from './styles/common'
-import { filterTrackStyle } from './styles/filterTrack'
 import { headerStyle } from './styles/header'
 import { homeStyle } from './styles/home'
-import { homeArticlesStyle } from './styles/homeArticles'
-import { homeArticleMobileStyle } from './styles/homeArticleMobile'
 import { homeAlbumMobileStyle } from './styles/homeAlbumMobile'
+import { homeCollectionsStyle } from './styles/homeCollections'
 import { mastStyle } from './styles/mast'
 import { musicStyle } from './styles/music'
 import { tokenStyle } from './styles/tokens'
 
 /**
  * Circle of Life — 疏朗顶栏 + 全站回顶 + 抽屉 portal
- * 样式拆在 styles/（tokens/header/common/mast/filterTrack/home/archive/article/album/music/about），此处按序拼接注入
+ * 样式拆在 styles/（tokens/header/common/mast/home/homeAlbumMobile/homeCollections/archive/archiveCollections/article/albumReader/music/about），此处按序拼接注入
  */
 const Style = () => {
   return (
@@ -28,12 +27,11 @@ ${tokenStyle}
 ${headerStyle}
 ${commonStyle}
 ${mastStyle}
-${filterTrackStyle}
 ${homeStyle}
-${homeArticlesStyle}
-${homeArticleMobileStyle}
 ${homeAlbumMobileStyle}
+${homeCollectionsStyle}
 ${archiveStyle}
+${archiveCollectionsStyle}
 ${articleStyle}
 ${albumReaderStyle}
 ${musicStyle}

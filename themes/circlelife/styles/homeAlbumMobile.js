@@ -2,12 +2,12 @@
  * 首页精选影集段 · 手机端 C 方案样式（对开书页）
  *
  * 桌面（≥1024）完全由 home.js 的 .cl-home-album 静态版承载，本文件默认隐藏手机组件。
- * ≤1023 隐藏静态版、显示本方案：100svh 面板 + 原生横向轨道，交互骨架对齐 homeArticles.js。
+ * ≤1023 隐藏静态版、显示本方案：100svh 面板 + 原生横向轨道。
  *
- * 与文章段的有意差异（读起来是「书」）：
+ * 形态上刻意做成「书」：
  * 1. 主封面是 4:5 带相纸边的印相（收进 gutter、圆角），不做 100vw 满幅出血。
  * 2. 题签卡压在印相下缘（负 margin、普通文档流，不碰 transform）。
- * 3. 底部是书页页码 tabs，不是文章段的时间刻度尺。
+ * 3. 底部是书页页码 tabs，不做时间刻度尺。
  *
  * 所有几何走 --cl-* token；不硬编码色值；不引入 transform / sticky / 动画库。
  */
@@ -27,7 +27,7 @@ export const homeAlbumMobileStyle = `
       height: 100svh;
       max-width: var(--cl-wide-max);
       margin-inline: auto;
-      padding: var(--cl-home-section-pad) var(--cl-wide-pad)
+      padding: clamp(2.5rem, 6vw, 4rem) var(--cl-wide-pad)
         max(1rem, env(safe-area-inset-bottom));
       overflow: hidden;
     }
@@ -47,6 +47,7 @@ export const homeAlbumMobileStyle = `
       align-items: center;
       gap: 0.6rem;
       font-size: 0.75rem;
+      font-weight: 500;
       letter-spacing: 0.16em;
       color: var(--cl-muted);
     }
@@ -61,11 +62,15 @@ export const homeAlbumMobileStyle = `
     #theme-circlelife .cl-home-album-m-count {
       margin: 0;
       font-family: var(--cl-font-mono);
-      font-size: 0.6875rem;
+      font-size: 0.75rem;
       letter-spacing: 0.08em;
-      color: var(--cl-faint);
-      font-variant-numeric: tabular-nums;
+      color: var(--cl-muted);
+      text-decoration: none;
       white-space: nowrap;
+      transition: color var(--cl-dur) var(--cl-ease);
+    }
+    #theme-circlelife .cl-home-album-m-count:hover {
+      color: var(--cl-accent);
     }
 
     #theme-circlelife .cl-home-album-m-stage {

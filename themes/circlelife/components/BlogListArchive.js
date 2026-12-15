@@ -1,6 +1,7 @@
 import SmartLink from '@/components/SmartLink'
 import { formatDateFmt } from '@/lib/utils/formatDate'
 import { normalizePostTags } from './archiveFilter'
+import { archiveCollectionHref, normalizeCollectionName } from './collectionData'
 
 function formatArchiveDay(post) {
   if (post?.publishDate) {
@@ -28,6 +29,7 @@ export default function BlogListArchive({
       <ul className='cl-archive-list'>
         {posts.map(post => {
           const tags = normalizePostTags(post)
+          const collection = normalizeCollectionName(post?.collection)
           return (
             <li key={post.id} className='cl-archive-row'>
               <article className='cl-archive-entry'>
@@ -39,20 +41,29 @@ export default function BlogListArchive({
                     {post.title}
                   </SmartLink>
                 </h3>
-                <div className='cl-archive-meta'>
+                <div className='cl-archive-entry-sub'>
                   <span className='cl-archive-entry-cat'>
                     {post.category?.trim() || '未分类'}
                   </span>
-                  {tags.map(tag => (
-                    <span
-                      key={tag}
-                      className={`cl-archive-tag${
-                        tag === activeTagName ? ' is-active' : ''
-                      }`}
-                    >
-                      #{tag}
-                    </span>
-                  ))}
+                  <div className='cl-archive-meta'>
+                    {tags.map(tag => (
+                      <span
+                        key={tag}
+                        className={`cl-archive-tag${
+                          tag === activeTagName ? ' is-active' : ''
+                        }`}
+                      >
+                        #{tag}
+                      </span>
+                    ))}
+                    {collection ? (
+                      <SmartLink
+                        href={archiveCollectionHref(collection)}
+                        className='cl-archive-collection-chip'>
+                        合集 {collection}
+                      </SmartLink>
+                    ) : null}
+                  </div>
                 </div>
               </article>
             </li>

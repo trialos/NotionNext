@@ -21,7 +21,12 @@
  */
 export function isFeaturedEntry(page) {
   if (!page) return false
-  const raw = page.featured !== undefined ? page.featured : page['精选']
+  const raw =
+    page.featured !== undefined
+      ? page.featured
+      : page['文章合集精选'] !== undefined
+        ? page['文章合集精选']
+        : page['精选']
   if (typeof raw === 'boolean') return raw
   if (Array.isArray(raw)) {
     return raw.some(

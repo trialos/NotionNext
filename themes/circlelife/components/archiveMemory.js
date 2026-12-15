@@ -26,7 +26,9 @@ export function readArchiveMemory(storage) {
     const parsed = JSON.parse(raw)
     const category = readName(parsed?.category)
     const tag = readName(parsed?.tag)
-    return category || tag ? { category, tag } : null
+    const collection = readName(parsed?.collection)
+    if (!category && !tag && !collection) return null
+    return { category, tag, ...(collection ? { collection } : {}) }
   } catch (_) {
     return null
   }
@@ -38,11 +40,15 @@ export function writeArchiveMemory(storage, query) {
     if (!store) return
     const category = readName(query?.category)
     const tag = readName(query?.tag)
-    if (!category && !tag) {
+    const collection = readName(query?.collection)
+    if (!category && !tag && !collection) {
       store.removeItem(ARCHIVE_MEMORY_KEY)
       return
     }
-    store.setItem(ARCHIVE_MEMORY_KEY, JSON.stringify({ category, tag }))
+    store.setItem(
+      ARCHIVE_MEMORY_KEY,
+      JSON.stringify({ category, tag, ...(collection ? { collection } : {}) })
+    )
   } catch (_) {
     // 存储不可用时视为「没有记忆」，不影响筛选
   }
@@ -69,10 +75,12 @@ export function readArchivePage(storage) {
     const parsed = JSON.parse(raw)
     const page = normalizePage(parsed?.page)
     if (!page) return null
+    const collection = readName(parsed?.collection)
     return {
       page,
       category: readName(parsed?.category),
-      tag: readName(parsed?.tag)
+      tag: readName(parsed?.tag),
+      ...(collection ? { collection } : {})
     }
   } catch (_) {
     return null
@@ -88,12 +96,14 @@ export function writeArchivePage(storage, page, query) {
       store.removeItem(ARCHIVE_PAGE_KEY)
       return
     }
+    const collection = readName(query?.collection)
     store.setItem(
       ARCHIVE_PAGE_KEY,
       JSON.stringify({
         page: normalized,
         category: readName(query?.category),
-        tag: readName(query?.tag)
+        tag: readName(query?.tag),
+        ...(collection ? { collection } : {})
       })
     )
   } catch (_) {
