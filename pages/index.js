@@ -36,6 +36,13 @@ const HOME_ALBUM_LIMIT = 4
  * @returns
  */
 const Index = props => {
+  const siteMode = String(process.env.NEXT_PUBLIC_SITE_MODE || '').toLowerCase()
+  if (siteMode === 'seo') {
+    return <SeoGeoLabHome {...props} />
+  }
+  if (siteMode === 'starter') {
+    return <LaunchpadHome {...props} />
+  }
   const theme = siteConfig('THEME', BLOG.THEME, props.NOTION_CONFIG)
   // 首屏 LCP：只预加载首图一张。主题布局内的 Head 在本项目 SSR 阶段不生效，
   // 因此放在页面级 Head；图片本身由 LayoutIndex 渲染，这里不重复下载。
