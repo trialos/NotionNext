@@ -42,6 +42,8 @@ const SEO = props => {
     globalCtx?.locale
   )
   const isDarkMode = globalCtx?.isDarkMode
+  const activeTheme = globalCtx?.theme
+  const themeConfig = globalCtx?.THEME_CONFIG
   const webFontUrl = siteConfig('FONT_URL')
   const hasWebFontUrl = Array.isArray(webFontUrl)
     ? webFontUrl.filter(Boolean).length > 0

@@ -3,6 +3,13 @@ import BLOG from '@/blog.config'
 import { resolvePwaThemeColors } from '@/lib/pwa'
 import Document, { Head, Html, Main, NextScript } from 'next/document'
 
+const initialChromeColors = resolvePwaThemeColors({
+  themeId: BLOG.THEME,
+  notionConfig: BLOG,
+  fallbackLight: '#ffffff',
+  fallbackDark: BLOG.BACKGROUND_DARK || '#000000'
+})
+
 // 预先设置深色模式的脚本内容
 const darkModeScript = `
 (function() {
