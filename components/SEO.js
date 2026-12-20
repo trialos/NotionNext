@@ -224,6 +224,11 @@ const SEO = props => {
       <title>{title}</title>
       <meta key='theme-color' name='theme-color' content={metaThemeColor} />
       <meta
+        key='color-scheme'
+        name='color-scheme'
+        content={isDarkMode ? 'dark' : 'light'}
+      />
+      <meta
         name='theme-color'
         content={pwaEnabled ? pwaConfig.themeColor : browserColor}
       />

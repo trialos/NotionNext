@@ -125,7 +125,8 @@ flowchart TD
 - `components/`：跨主题通用公共组件（`NotionPage`, `NotionTabs`, `PrismMac` 等）
 - `lib/db/SiteDataApi.js`：全站 Notion 数据清洗与拉取总入口
 - `lib/config.js`：`siteConfig()` 全局动态配置读取与优先级控制
-- `components/SEO.js`：全站 `<Head>`（SEO + PWA 提示）。其中 `theme-color`（浏览器地址栏/状态栏底色）**首屏取 `conf/dev.config.js` 的 `BROWSER_THEME_COLOR`，运行时再按页面实际底色重写以跟随深浅模式**；注意该 meta 由 next/head 托管，命令式改属性会被重渲染冲掉，必须走 React state
+- `components/SEO.js`：全站 `<Head>`（SEO + PWA 提示）。其中 `theme-color`（浏览器地址栏/状态栏底色）**首屏取 `conf/dev.config.js` 的 `BROWSER_THEME_COLOR`，运行时再按页面实际底色重写以跟随深浅模式**；注意该 meta 由 next/head 托管，命令式改属性会被重渲染冲掉，必须走 React state。`color-scheme` meta 在此输出并跟随 `isDarkMode`（2026-12-20 补，修掉 SEO.test.js 基线失败）
+- **明暗判断链路（2026-12-20 定稿）**：`blog.config.js#APPEARANCE` 默认 `auto`；`pages/_document.js` 首屏脚本 + `lib/global.js` 的 `initDarkMode`（`themes/theme.js`）共同决定 `html.dark`，`isPreferDark(appearance)` 接收 Notion/env 传入值判时间/系统。优先级 `?mode` > localStorage 手动选择 > Notion 配置表 `APPEARANCE` > 系统/时间。手动选择永久压过时间规则；「晚上仍亮色」先查 localStorage。详见私有库架构库排错 36
 - `conf/`：原子化配置文件（最终由 `blog.config.js` 统一聚合）
 - `tools/notionnext-content-mcp/`：内容操作 MCP 服务器
 - `scripts/translate/`：多语言翻译 CLI 工具集

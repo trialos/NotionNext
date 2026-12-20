@@ -572,28 +572,27 @@ const fixThemeDOM = () => {
 }
 
 /**
- * 初始化主题 , 优先级 query > cookies > systemPrefer
- * @param isDarkMode
+ * 初始化主题 , 优先级 query > 用户手动选择 > Notion 配置表/环境变量默认值 > 系统偏好
  * @param updateDarkMode 更改主题ChangeState函数
- * @description 读取cookie中存的用户主题
+ * @param defaultDarkMode 来自 Notion 配置表 APPEARANCE 或 blog.config.js 的默认值
+ * @description 读取 localStorage 中用户手动记录的主题
  */
 export const initDarkMode = (updateDarkMode, defaultDarkMode) => {
-  // 查看用户设备浏览器是否深色模型
-  let newDarkMode = isPreferDark()
+  // Notion 配置表优先级最高，defaultDarkMode = NOTION_CONFIG?.APPEARANCE || APPEARANCE
+  // 兼容历史写法 'true'（等同 dark），让 Notion 里填的 dark/auto/light 真正生效
+  const appearance = defaultDarkMode === 'true' ? 'dark' : defaultDarkMode
 
-  // 查看localStorage中用户记录的是否深色模式
+  // 基础默认：按传入的外观判断（dark / auto / light）
+  let newDarkMode = isPreferDark(appearance)
+
+  // 用户手动选择优先于默认外观
   const userDarkMode = loadDarkModeFromLocalStorage()
   if (userDarkMode) {
     newDarkMode = userDarkMode === 'dark' || userDarkMode === 'true'
     saveDarkModeToLocalStorage(newDarkMode) // 用户手动的才保存
   }
 
-  // 如果站点强制设置默认深色，则优先级改过用
-  if (defaultDarkMode === 'true') {
-    newDarkMode = true
-  }
-
-  // url查询条件中是否深色模式
+  // URL 参数最高优先级（预览 / 调试用）
   const queryMode = getQueryVariable('mode')
   if (queryMode) {
     newDarkMode = queryMode === 'dark'
@@ -611,14 +610,15 @@ export const initDarkMode = (updateDarkMode, defaultDarkMode) => {
 }
 
 /**
- * 是否优先深色模式， 根据系统深色模式以及当前时间判断
+ * 是否优先深色模式， 根据传入的外观配置、系统深色模式以及当前时间判断
+ * @param appearance 外观配置，默认取 blog.config.js 的 APPEARANCE
  * @returns {*}
  */
-export function isPreferDark() {
-  if (BLOG.APPEARANCE === 'dark') {
+export function isPreferDark(appearance = BLOG.APPEARANCE) {
+  if (appearance === 'dark') {
     return true
   }
-  if (BLOG.APPEARANCE === 'auto') {
+  if (appearance === 'auto') {
     // 系统深色模式或时间是夜间时，强行置为夜间模式
     const date = new Date()
     const prefersDarkMode = window.matchMedia(
