@@ -27,6 +27,7 @@ jest.mock('next/router', () => ({
 import HomeCollections from '@/themes/circlelife/components/HomeCollections'
 import ArchiveCollections from '@/themes/circlelife/components/ArchiveCollections'
 import { limitCollectionArticles } from '@/themes/circlelife/components/collectionData'
+import { formatAxisDay } from '@/themes/circlelife/components/homeArticleFocus'
 import { homeCollectionsStyle } from '@/themes/circlelife/styles/homeCollections'
 import { archiveCollectionsStyle } from '@/themes/circlelife/styles/archiveCollections'
 
@@ -240,5 +241,14 @@ describe('手机合集文章序号层级', () => {
     expect(home).toContain('padding: 8px 0 8px 22px;')
     expect(archive).toContain('.cl-archive-coll-m-row {')
     expect(archive).toContain('padding: 8px 0 8px 22px;')
+  })
+})
+
+describe('合集日期年份', () => {
+  test('日期带两位年份，月日仍补零', () => {
+    expect(formatAxisDay('2025-11-15')).toBe('25·11·15')
+    expect(formatAxisDay('2026-1-5')).toBe('26·01·05')
+    expect(formatAxisDay('')).toBe('')
+    expect(formatAxisDay('invalid')).toBe('')
   })
 })
