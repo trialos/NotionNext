@@ -33,7 +33,7 @@ export const mastStyle = `
   }
   #theme-circlelife .cl-page-mast--section .cl-page-mast-title {
     margin: 0;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: clamp(1.75rem, 3.6vw, 2.4rem);
     font-weight: 600;
     letter-spacing: -0.025em;

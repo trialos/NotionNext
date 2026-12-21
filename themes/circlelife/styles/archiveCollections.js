@@ -23,7 +23,7 @@ export const archiveCollectionsStyle = `
     border: 0;
     background: none;
     cursor: pointer;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 18px;
     font-weight: 500;
     line-height: 1.3;

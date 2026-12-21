@@ -601,7 +601,7 @@ export const homeStyle = `
         color: var(--cl-faint);
       }
       #theme-circlelife .cl-home-album-arrow {
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: 1rem;
         line-height: 1;
         color: var(--cl-faint);

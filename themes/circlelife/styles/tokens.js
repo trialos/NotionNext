@@ -40,10 +40,13 @@ export const tokenStyle = `
         --cl-shadow-sm: none;
         --cl-shadow-md: none;
         --cl-font-display: 'Newsreader', 'Noto Serif SC', 'Songti SC', 'STSong', 'Songti TC', 'HiraMinProN-W3', serif;
-        /* 首屏下方的动态中文标题用：系统衬线，外观接近 Noto Serif SC 但不下载字体。
-           2026-11-24：这些标题（文章/影集名）文字来自 Notion、无法预知，
-           若用 --cl-font-display 会在首屏就触发 508 KB 完整中文字体下载。 */
-        --cl-font-display-system: 'Newsreader', 'Songti SC', 'STSong', 'Songti TC', 'SimSun', 'Noto Serif CJK SC', 'Source Han Serif SC', serif;
+        /* 动态中文标题/注记/引文统一走系统衬线：Notion 文字不可预知，
+           自托管 508 KB 子集是按旧快照裁剪的，表外字会回退到别的字体造成同行混排。
+           2026-12-21 起文章页、归档注记、音乐、影集阅读器、搜索与抽屉菜单也走这条栈。
+           刻意不放 'Noto Serif SC'：否则又会下载 508 KB 字体。
+           回退顺序：macOS Songti SC → STSong → 简/繁宋体 → Windows SimSun/PMingLiU
+           → Android/Linux Noto Serif CJK SC → Source Han Serif SC/CN → generic serif。 */
+        --cl-font-display-system: 'Newsreader', 'Songti SC', 'STSong', 'SimSun', 'Songti TC', 'PMingLiU', 'Noto Serif CJK SC', 'Source Han Serif SC', 'Source Han Serif CN', serif;
         --cl-font-body: 'Hanken Grotesk', -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
         --cl-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
         --cl-media-radius: 10px;

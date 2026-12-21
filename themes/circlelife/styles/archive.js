@@ -24,7 +24,7 @@ export const archiveStyle = `
         padding: 9px 10px;
         border-left: 2px solid var(--cl-accent);
         background: linear-gradient(90deg, var(--cl-accent-soft), transparent 72%);
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: 13px;
         line-height: 1.7;
         letter-spacing: 0.01em;

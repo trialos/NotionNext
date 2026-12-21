@@ -70,4 +70,53 @@ describe('circlelife 字体自托管', () => {
       expect(criticalBlock).toContain(`U+${cp}`)
     }
   })
+
+  test('动态中文内容统一走系统衬线，固定首屏题字仍用 16 KB 子集', () => {
+    const tokens = read('themes/circlelife/styles/tokens.js')
+    const systemLine = tokens
+      .split('\n')
+      .find(line => line.includes('--cl-font-display-system:'))
+    expect(systemLine).not.toContain("'Noto Serif SC'")
+    for (const family of [
+      'SimSun',
+      'Noto Serif CJK SC',
+      'Source Han Serif SC',
+      'Source Han Serif CN'
+    ]) {
+      expect(systemLine).toContain(family)
+    }
+
+    // 来自 Notion 的动态中文不再依赖会缺字的 508 KB 子集
+    for (const file of [
+      'themes/circlelife/styles/article.js',
+      'themes/circlelife/styles/archive.js',
+      'themes/circlelife/styles/archiveCollections.js',
+      'themes/circlelife/styles/about.js',
+      'themes/circlelife/styles/mast.js',
+      'themes/circlelife/styles/music.js',
+      'themes/circlelife/styles/albumReader.js'
+    ]) {
+      expect(read(file)).not.toContain('font-family: var(--cl-font-display)')
+    }
+
+    const header = read('themes/circlelife/styles/header.js')
+    expect(header).not.toContain('font-family: var(--cl-font-display, inherit)')
+    expect(header).toMatch(
+      /\.cl-search-hit\s*\{[^}]*font-family: var\(--cl-font-display-system\)/
+    )
+    expect(header).toMatch(
+      /\.cl-lockup-cn\s*\{[^}]*font-family: var\(--cl-font-display\)/
+    )
+    expect(header).toContain(
+      "font-family: var(--cl-font-display, 'Noto Serif SC', 'Songti SC', serif)"
+    )
+
+    const home = read('themes/circlelife/styles/home.js')
+    expect(home).toMatch(
+      /\.cl-home-tilt-title-zh\s*\{[^}]*font-family: var\(--cl-font-display\)/
+    )
+    expect(home).toMatch(
+      /\.cl-home-album-arrow\s*\{[^}]*font-family: var\(--cl-font-display-system\)/
+    )
+  })
 })

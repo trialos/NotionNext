@@ -335,7 +335,7 @@ export const articleStyle = `
         border-bottom: 1px solid var(--cl-border);
       }
       #theme-circlelife .cl-article-title {
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: clamp(1.55rem, 3.8vw, 2.05rem);
         font-weight: 600;
         letter-spacing: -0.02em;
@@ -373,7 +373,7 @@ export const articleStyle = `
       #theme-circlelife #article-wrapper.cl-prose-wrap h2,
       #theme-circlelife #article-wrapper.cl-prose-wrap h3,
       #theme-circlelife #article-wrapper.cl-prose-wrap .notion-h {
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-weight: 600;
         letter-spacing: -0.01em;
         line-height: 1.4;
@@ -438,7 +438,7 @@ export const articleStyle = `
         border-left: 3px solid var(--cl-accent);
         padding: 0.1em 0 0.1em 1rem;
         font-size: 1em;
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         color: var(--cl-text);
       }
 

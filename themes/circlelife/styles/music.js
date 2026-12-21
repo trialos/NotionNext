@@ -88,7 +88,7 @@ export const musicStyle = `
         color: var(--cl-music-sleeve-fg, #f0e9dc);
       }
       #theme-circlelife .cl-music-sleeve-mark {
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: var(--cl-music-sleeve-mark);
         line-height: 1;
       }
@@ -122,7 +122,7 @@ export const musicStyle = `
       }
       #theme-circlelife .cl-music-card-title {
         margin: var(--cl-music-space-sm) 0 3px;
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: 0.92rem;
         font-weight: 600;
         line-height: 1.35;
@@ -303,7 +303,7 @@ export const musicStyle = `
       }
       #theme-circlelife .cl-music-title {
         margin: 10px 0 0;
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: var(--cl-music-hero-title);
         font-weight: 600;
         line-height: 1.15;
@@ -374,7 +374,7 @@ export const musicStyle = `
       }
       #theme-circlelife .cl-music-note-strip-title {
         margin: 0 0 var(--cl-music-space-xs);
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: 1rem;
         font-weight: 600;
         line-height: 1.35;
@@ -454,7 +454,7 @@ export const musicStyle = `
       }
       #theme-circlelife .cl-music-track-title {
         min-width: 0;
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: 0.88rem;
         color: var(--cl-text);
         overflow: hidden;
@@ -570,7 +570,7 @@ export const musicStyle = `
       }
       #theme-circlelife .cl-music-note-song {
         margin: var(--cl-music-space-xs) 0 2px;
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: 1rem;
         line-height: 1.25;
         color: var(--cl-text);
@@ -592,7 +592,7 @@ export const musicStyle = `
       }
       #theme-circlelife .cl-music-note-title {
         margin: var(--cl-music-space-2xl) 0 10px;
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: var(--cl-music-note-title);
         font-weight: 600;
         line-height: 1.2;

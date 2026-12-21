@@ -157,7 +157,7 @@ export const albumReaderStyle = `
     min-height: 40px;
     padding: 0 2px;
     color: var(--cl-muted);
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.1em;
@@ -174,7 +174,7 @@ export const albumReaderStyle = `
     text-overflow: ellipsis;
     white-space: nowrap;
     padding: 2px 0;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 13px;
     font-weight: 500;
     letter-spacing: 0.08em;
@@ -335,7 +335,7 @@ export const albumReaderStyle = `
   }
   .chapter-title {
     margin: 0 0 10px;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 30px;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -364,7 +364,7 @@ export const albumReaderStyle = `
     max-width: min(var(--cl-hero-lead-measure), 100%);
     margin: 0 auto 16px;
     text-align: left;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     color: var(--cl-muted);
     text-wrap: pretty;
     overflow-wrap: break-word;
@@ -442,7 +442,7 @@ export const albumReaderStyle = `
     padding-left: 10px;
     border-left: 2px solid var(--cl-vermilion);
     color: var(--cl-muted);
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 11.5px;
     line-height: 1.65;
     letter-spacing: 0.01em;
@@ -481,7 +481,7 @@ export const albumReaderStyle = `
   }
   .reader-empty h1 {
     margin: 0;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 2rem;
     font-weight: 600;
     color: var(--cl-text);
@@ -609,7 +609,7 @@ export const albumReaderStyle = `
   }
   .index-mast-head .cl-page-mast-desc {
     margin: 8px 0 0;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 12.5px;
     line-height: 1.7;
     letter-spacing: 0.01em;
@@ -703,7 +703,7 @@ export const albumReaderStyle = `
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 18px;
     font-weight: 600;
     letter-spacing: 0.01em;
@@ -714,7 +714,7 @@ export const albumReaderStyle = `
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: 12px;
     line-height: 1.5;
     color: var(--cl-muted);

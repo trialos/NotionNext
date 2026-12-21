@@ -403,7 +403,7 @@ export const aboutStyle = `
     width: fit-content;
     max-width: min(var(--cl-hero-lead-measure), calc(100vw - var(--cl-hero-gutter) * 2));
     margin: 1.7rem auto 0;
-    font-family: var(--cl-font-display);
+    font-family: var(--cl-font-display-system);
     font-size: clamp(1rem, 1.6vw, 1.25rem);
     line-height: 2.05;
     letter-spacing: 0.03em;

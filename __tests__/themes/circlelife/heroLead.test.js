@@ -81,7 +81,7 @@ describe('circlelife 序言导语', () => {
       '#theme-circlelife.cl-is-about .cl-about-hero-lead'
     )
     expect(scoped).not.toBeNull()
-    expect(scoped).toContain('font-family: var(--cl-font-display)')
+    expect(scoped).toContain('font-family: var(--cl-font-display-system)')
     expect(scoped).toContain('text-align: left')
     expect(scoped).toContain('color: var(--cl-text)')
     expect(scoped).toContain('width: fit-content')

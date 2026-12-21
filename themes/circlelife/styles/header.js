@@ -136,7 +136,7 @@ export const headerStyle = `
         align-items: center;
         gap: 0.25rem;
         color: var(--cl-muted);
-        font-family: var(--cl-font-display, inherit);
+        font-family: var(--cl-font-display-system, inherit);
         font-size: 0.92rem;
         font-weight: 500;
         text-decoration: none;
@@ -631,7 +631,7 @@ export const headerStyle = `
 
       /* 全域大标题：大号艺术字体扩充版面 */
       .cl-drawer-title {
-        font-family: var(--cl-font-display, inherit);
+        font-family: var(--cl-font-display-system, inherit);
         font-size: clamp(2.2rem, 5.2vw, 4rem);
         font-weight: 700;
         line-height: 1.05;
@@ -669,7 +669,7 @@ export const headerStyle = `
       .cl-drawer-sublink {
         display: inline-block;
         color: #a09d96;
-        font-family: var(--cl-font-display, inherit);
+        font-family: var(--cl-font-display-system, inherit);
         font-size: clamp(1.15rem, 2.2vw, 1.6rem);
         font-weight: 600;
         line-height: 1.25;
@@ -907,7 +907,7 @@ export const headerStyle = `
         color: var(--cl-accent);
       }
       .cl-search-hit {
-        font-family: var(--cl-font-display);
+        font-family: var(--cl-font-display-system);
         font-size: 1.05rem;
       }
       .cl-search-sum,
