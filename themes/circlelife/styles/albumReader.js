@@ -544,7 +544,9 @@ export const albumReaderStyle = `
   #indexOverlay .index-list {
     flex: 1 1 auto;
     min-height: 0;
+    overflow-x: hidden;
     overflow-y: auto;
+    touch-action: pan-y pinch-zoom;
     overscroll-behavior: contain;
     scrollbar-width: none;
     -ms-overflow-style: none;
@@ -638,31 +640,35 @@ export const albumReaderStyle = `
   .overlay-close:hover { color: var(--cl-accent); }
 
   .index-list { padding: 0 18px; }
-  .index-year {
+  .index-sort-line {
     display: flex;
     align-items: center;
     gap: 10px;
-    margin: 20px 0 5px;
+    width: calc(100% + 20px);
+    margin: 14px 0 5px -10px;
+    padding-right: 8px;
     font-family: var(--cl-font-mono);
-    font-size: 9.5px;
-    letter-spacing: 0.16em;
     color: var(--cl-faint);
   }
-  .index-year::after {
-    content: '';
+  .index-sort-rule {
     flex: 1;
     height: 1px;
     background: var(--cl-border);
   }
+  .index-sort-note {
+    font-size: 9px;
+    letter-spacing: 0.03em;
+    white-space: nowrap;
+  }
   .index-row {
     position: relative;
     display: grid;
-    grid-template-columns: 24px minmax(0, 1fr) auto;
+    grid-template-columns: minmax(0, 1fr) auto;
     align-items: start;
     gap: 9px;
     width: calc(100% + 20px);
     margin-left: -10px;
-    padding: 10px;
+    padding: 6px 8px;
     border: 0;
     border-bottom: 1px solid var(--cl-border);
     background: transparent;
@@ -676,22 +682,14 @@ export const albumReaderStyle = `
     content: '';
     position: absolute;
     left: 0;
-    top: 9px;
-    bottom: 9px;
+    top: 6px;
+    bottom: 6px;
     width: 2px;
     background: var(--cl-vermilion);
     opacity: 0;
   }
   .index-row.is-current::before { opacity: 1; }
   .index-row.is-current .index-title { color: var(--cl-accent); }
-  .index-no {
-    padding-top: 3px;
-    font-family: var(--cl-font-mono);
-    font-size: 9px;
-    letter-spacing: 0.1em;
-    color: var(--cl-faint);
-    font-variant-numeric: tabular-nums;
-  }
   .index-main {
     min-width: 0;
     display: flex;
@@ -878,9 +876,9 @@ export const albumReaderStyle = `
     #indexOverlay .index-list {
       padding: 0 var(--cl-wide-pad);
     }
-    .index-year { margin: 26px 0 6px; font-size: 10.5px; }
-    .index-row { padding: 14px 12px; }
-    .index-no,
+    .index-sort-line { margin-top: 18px; margin-bottom: 6px; padding-right: 10px; }
+    .index-row { padding: 9px 10px; }
+    .index-sort-note,
     .index-meta { font-size: 10px; }
     .index-title { font-size: 24px; }
     .index-tagline { font-size: 14px; }

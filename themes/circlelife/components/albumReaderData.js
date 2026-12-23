@@ -74,28 +74,27 @@ function extractReaderPhotos(page) {
   ]
 }
 
-function dateParts(page) {
-  const raw =
-    firstString(page?.publishDay) || firstString(page?.date?.start_date)
-  const match = raw.match(/(\d{4})[.\-/](\d{1,2})/)
+/** Notion 页面最后编辑时间（毫秒）：服务端是 Date，序列化到客户端是 ISO 字符串 */
+function editedTimestamp(page) {
+  const raw = page?.lastEditedDate ?? page?.last_edited_time
+  if (!raw) return 0
+  const time = new Date(raw).getTime()
+  return Number.isFinite(time) ? time : 0
+}
+
+/** 最后更新时间，精确到日：YYYY.MM.DD；手填的 publishDay 不参与 */
+function updatedDay(page) {
+  const raw = firstString(page?.lastEditedDay)
+  const match = raw.match(/(\d{4})[.\-/](\d{1,2})[.\-/](\d{1,2})/)
   if (match) {
-    return {
-      year: match[1],
-      month: `${match[1]}.${String(match[2]).padStart(2, '0')}`
-    }
+    return `${match[1]}.${String(match[2]).padStart(2, '0')}.${String(match[3]).padStart(2, '0')}`
   }
-  const stamp = Number(page?.publishDate)
-  if (Number.isFinite(stamp) && stamp > 0) {
+  const stamp = editedTimestamp(page)
+  if (stamp > 0) {
     const d = new Date(stamp)
-    if (!Number.isNaN(d.getTime())) {
-      const year = String(d.getFullYear())
-      return {
-        year,
-        month: `${year}.${String(d.getMonth() + 1).padStart(2, '0')}`
-      }
-    }
+    return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`
   }
-  return { year: '', month: '' }
+  return ''
 }
 
 /**
@@ -109,7 +108,7 @@ export function buildReaderAlbums(pages = []) {
       (p.type === 'Photo' || p.type === 'photo') &&
       (!p.status || p.status === 'Published')
   )
-  list.sort((a, b) => (b.publishDate || 0) - (a.publishDate || 0))
+  list.sort((a, b) => editedTimestamp(b) - editedTimestamp(a))
 
   const albums = []
   for (const page of list) {
@@ -124,7 +123,7 @@ export function buildReaderAlbums(pages = []) {
       ratio: Number(photo.aspectRatio) > 0 ? Number(photo.aspectRatio) : 0,
       caption: firstString(photo.caption)
     }))
-    const { year, month } = dateParts(page)
+    const day = updatedDay(page)
     const title = firstString(page.title) || '未命名影集'
     // 目录题眼只看 Summary；章页小序只看 Description，两者互不兜底
     const summary = firstString(page.summary)
@@ -138,8 +137,7 @@ export function buildReaderAlbums(pages = []) {
       image: photos[0]?.src || '',
       intro,
       introParagraphs,
-      year,
-      month,
+      day,
       count: photos.length,
       photos
     })

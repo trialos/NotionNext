@@ -204,7 +204,9 @@ export async function getStaticProps(req) {
       ) || 4
     )
   )
-  const byDateDesc = (a, b) => (b.publishDate || 0) - (a.publishDate || 0)
+  const byEditedDesc = (a, b) =>
+    (new Date(b.lastEditedDate || 0).getTime() || 0) -
+    (new Date(a.lastEditedDate || 0).getTime() || 0)
   const allPhotoPages = cleanPostSummaries(
     (props.allPages || []).filter(
       p =>
@@ -215,7 +217,7 @@ export async function getStaticProps(req) {
   )
   const orderedPhotoPages = allPhotoPages
     .filter(isFeaturedAlbum)
-    .sort(byDateDesc)
+    .sort(byEditedDesc)
     .slice(0, homeAlbumCount)
   const homeAlbums = []
   for (let i = 0; i < orderedPhotoPages.length; i += filmBatch) {
@@ -229,7 +231,7 @@ export async function getStaticProps(req) {
           id: p.id,
           name: p.title,
           href: albumHref(p),
-          date: p.publishDay || '',
+          date: p.lastEditedDay || '',
           count: images.length,
           cover: { src: buildSizedSource(cover.url, 1024) }
         }

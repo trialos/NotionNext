@@ -63,7 +63,7 @@ function ChapterInner({ album, withEnter, onEnter }) {
       <span className='chapter-rule' aria-hidden='true' />
       <h2 className='chapter-title'>{album.title}</h2>
       <ChapterIntro album={album} />
-      {album.month ? <p className='chapter-meta'>{album.month}</p> : null}
+      {album.day ? <p className='chapter-meta'>更新于 {album.day}</p> : null}
       {withEnter ? (
         <button type='button' className='chapter-enter' onClick={onEnter}>
           点击进入影集 →
@@ -705,16 +705,6 @@ export default function AlbumReader({
     trapIndexFocus
   ])
 
-  const groups = useMemo(() => {
-    const map = new Map()
-    albums.forEach((album, index) => {
-      const year = album.year || '—'
-      if (!map.has(year)) map.set(year, [])
-      map.get(year).push({ album, index })
-    })
-    return [...map.entries()]
-  }, [albums])
-
   const readerClass = [
     'reader',
     activePhoto?.caption ? 'has-caption' : '',
@@ -916,32 +906,27 @@ export default function AlbumReader({
             </div>
 
             <div className='index-list'>
-              {groups.map(([year, rows]) => (
-                <div key={year} className='index-group'>
-                  <div className='index-year'>{year}</div>
-                  {rows.map(({ album, index }) => (
-                    <button
-                      key={album.id}
-                      type='button'
-                      className={`index-row ${
-                        index === albumIndex ? 'is-current' : ''
-                      }`}
-                      onClick={() => chooseAlbum(index)}>
-                      <span className='index-no'>{pad(index + 1)}</span>
-                      <span className='index-main'>
-                        <span className='index-title'>{album.title}</span>
-                        {/* 题眼只取 Summary；与标题重复时不再展示，避免目录出现两遍标题 */}
-                        {album.summary && album.summary !== album.title ? (
-                          <span className='index-tagline'>{album.summary}</span>
-                        ) : null}
-                      </span>
-                      <span className='index-meta'>
-                        {album.month ? `${album.month} · ` : ''}
-                        {album.count} 张
-                      </span>
-                    </button>
-                  ))}
-                </div>
+              <div className='index-sort-line'>
+                <span className='index-sort-rule' aria-hidden='true' />
+                <span className='index-sort-note'>按最后更新排序</span>
+              </div>
+              {albums.map((album, index) => (
+                <button
+                  key={album.id}
+                  type='button'
+                  className={`index-row ${
+                    index === albumIndex ? 'is-current' : ''
+                  }`}
+                  onClick={() => chooseAlbum(index)}>
+                  <span className='index-main'>
+                    <span className='index-title'>{album.title}</span>
+                    {/* 题眼只取 Summary；与标题重复时不再展示，避免目录出现两遍标题 */}
+                    {album.summary && album.summary !== album.title ? (
+                      <span className='index-tagline'>{album.summary}</span>
+                    ) : null}
+                  </span>
+                  <span className='index-meta'>{album.day}</span>
+                </button>
               ))}
             </div>
 

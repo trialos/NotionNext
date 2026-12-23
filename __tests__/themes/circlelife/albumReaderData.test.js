@@ -16,6 +16,8 @@ const page = overrides => ({
   description: '老派是一种方式，也是一种记忆。',
   publishDay: '2026-09-21',
   publishDate: 1790000000000,
+  lastEditedDay: '2026-12-23',
+  lastEditedDate: new Date('2026-12-23T10:00:00Z'),
   images: [
     {
       id: 'img-1',
@@ -87,10 +89,9 @@ describe('albumReaderData', () => {
     })
   })
 
-  test('整理日期、张数、图注与取图档位', () => {
+  test('整理最后更新时间（精确到日）、张数、图注与取图档位', () => {
     const [album] = buildReaderAlbums([page()])
-    expect(album.month).toBe('2026.09')
-    expect(album.year).toBe('2026')
+    expect(album.day).toBe('2026.12.23')
     expect(album.count).toBe(1)
     expect(album.photos[0].caption).toBe('车窗')
     expect(album.photos[0].ratio).toBe(0.75)
@@ -123,12 +124,27 @@ describe('albumReaderData', () => {
     expect(album.photos[0].ratio).toBe(0)
   })
 
-  test('按 publishDate 倒序', () => {
+  test('按最后更新时间倒序，手填 publishDay 不参与', () => {
     const albums = buildReaderAlbums([
-      page({ id: 'old', title: '旧', publishDate: 1 }),
-      page({ id: 'new', title: '新', publishDate: 10 })
+      page({
+        id: 'old',
+        title: '旧',
+        publishDay: '2027-01-01',
+        publishDate: 9999999999999,
+        lastEditedDay: '2026-09-21',
+        lastEditedDate: new Date('2026-09-21T10:00:00Z')
+      }),
+      page({
+        id: 'new',
+        title: '新',
+        publishDay: '2020-01-01',
+        publishDate: 1,
+        lastEditedDay: '2026-12-23',
+        lastEditedDate: '2026-12-23T10:00:00.000Z'
+      })
     ])
     expect(albums.map(a => a.id)).toEqual(['new', 'old'])
+    expect(albums.map(a => a.day)).toEqual(['2026.12.23', '2026.09.21'])
     expect(findReaderAlbumIndex(albums, 'old')).toBe(1)
     expect(findReaderAlbumIndex(albums, 'missing')).toBe(-1)
   })
